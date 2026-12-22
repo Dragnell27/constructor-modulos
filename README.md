@@ -2,6 +2,10 @@
 
 **Pantallas de administración sobre tus bases de datos, sin programar.**
 
+**Demo en línea:** https://constructor-modulos.onrender.com (plan gratuito de Render: la primera carga puede tardar unos segundos).
+
+![Captura de la aplicación](docs/captura.webp)
+
 Un panel *low-code* para conectar bases de datos PostgreSQL y armar, desde un asistente visual, módulos de consulta y edición (listados, formularios, filtros y acciones) con permisos por rol, auditoría y credenciales cifradas.
 
 Pensado para equipos que hoy piden a desarrollo "una pantallita para ver y corregir esta tabla": con el constructor, un administrador la configura en minutos y queda disponible en el menú para quien tenga permiso.
