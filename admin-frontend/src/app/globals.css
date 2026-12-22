@@ -1,0 +1,292 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Sistema de temas CLARO / OSCURO del panel.
+
+  `:root` = paleta CLARA (sin la clase `dark` en <html>).
+  `.dark` = paleta OSCURA (la clase la fija el script anti-FOUC / el store).
+
+  Opción A de contraste ("elevar = aclarar"): en oscuro el input es MÁS CLARO
+  que su superficie contenedora y sube un paso dentro de diálogos/popover
+  (`--input-elevated`) vía la variable en cascada `--input-surface`. Los nombres
+  de tokens shadcn se conservan; se añaden auxiliares no-shadcn (`--input-elevated`,
+  `--border-soft`, `--ok-text`, `--warn-text`, `--destructive-text`, `--tab-active-bg`,
+  `--pill-principal-text`) y la separación superficie/texto del rojo. Los hex son
+  los medidos para AA en el diseño aprobado (paleta "Clean Neutral" / "Deep Slate").
+  Tokens mapeados a Tailwind v4 vía @theme inline.
+*/
+
+:root {
+  /* radio base 8px (Req. 1.2: inputs con radio de 8 píxeles) */
+  --radius: 0.5rem;
+
+  /* Paleta CLARA ("Clean Neutral & Soft Zinc"). */
+  --background: #f8fafc; /* gris muy suave, descansa la vista */
+  --foreground: #1e293b; /* gris oscuro elegante, nunca #000 (13.98:1 sobre bg) */
+
+  --card: #ffffff; /* se eleva por sombra sutil, no por borde duro */
+  --card-foreground: #1e293b;
+
+  --popover: #ffffff;
+  --popover-foreground: #1e293b;
+
+  /* Botón primario del design system en CLARO: superficie oscura con texto
+     claro (inverso del fondo). El azul NO es color de botón, es acento (links,
+     foco). Texto blanco sobre #0b0f1e = 18.1:1 (AAA). */
+  --primary: #0b0f1e;
+  --primary-foreground: #ffffff;
+  --primary-hover: #1b2338; /* un paso más claro al pasar el cursor */
+  --primary-active: #232d47; /* presionado */
+
+  --secondary: #eef2f8;
+  --secondary-foreground: #1f2a44; /* 10.6:1 sobre secondary */
+  --secondary-hover: #e3e9f3; /* hover sutil del botón secundario */
+  --secondary-active: #d7e0ee;
+
+  --muted: #eef2f8;
+  --muted-foreground: #64748b; /* subtítulos; AA sobre #ffffff (4.76:1) y #f8fafc (4.55:1) */
+
+  --accent: #eef2f8; /* superficie de hover/activo (claro) */
+  --accent-foreground: #1e293b; /* texto sobre accent (nunca #000) */
+  --accent-hover: #e3e9f3; /* hover de ghost/outline (más visible que accent) */
+
+  --destructive: #dc2626; /* FONDO de botón; texto blanco 4.83:1 (AA) */
+  --destructive-foreground: #ffffff;
+  --destructive-hover: #c21f1f;
+  --destructive-active: #a91b1b;
+  --destructive-text: #dc2626; /* TEXTO rojo sobre blanco: 4.83:1 (en claro coinciden) */
+
+  /* Borde de CONTROL (requiere 3:1): #7e8ca3 = 3.25:1 sobre bg #f8fafc,
+     3.41:1 sobre blanco. El hex suave pedido (#cbd5e1 = 1.42:1) NO llega a 3:1,
+     así que el borde de control conserva AA (restricción #8) y el hex suave se
+     aplica al borde DECORATIVO de card (--border-soft). */
+  --border: #7e8ca3;
+  --border-soft: #e9eef5; /* borde decorativo de card (sin requisito 3:1): evita doble borde */
+
+  /* Superficies suaves de los pills de resumen (FEAT-001). */
+  --pill-principal-bg: #eef4fe; /* azul muy tenue para el pill «Principal» */
+  --pill-principal-text: #2563eb; /* texto del pill principal: AA 4.68:1 sobre #eef4fe (el ring #3b82f6 daba 3.33:1) */
+  --pill-pk-bg: #f1ebfe; /* púrpura muy tenue para el pill «PK» (chart-3 #7c3aed = 4.90:1 AA) */
+
+  --input: #f1f5f9; /* campo interactivo: zinc suave, se distingue de la card blanca */
+  --input-elevated: #f1f5f9; /* en claro NO hay escalón; el borde distingue el input en diálogo */
+  --input-surface: var(--input); /* cascada; la reasigna el contenedor elevado */
+  /* Borde del INPUT visible en CLARO (restricción #4). #6b7a93 = 3.97:1 sobre
+     input #f1f5f9 y 4.35:1 sobre card #fff (AA). El hex suave pedido (#cbd5e1 =
+     1.36:1) NO llega a 3:1, así que el borde de control conserva AA. */
+  --input-border: #6b7a93;
+
+  --ring: #3b82f6; /* azul SOLO como acento de foco/links (3.68:1 sobre blanco) */
+
+  /* Texto semántico en claro (los tintes vívidos no llegan a 4.5:1 como texto). */
+  --ok-text: #047857; /* verde oscuro para TEXTO de éxito (5.48:1 sobre blanco) */
+  --warn-text: #b45309; /* ámbar oscuro para TEXTO de aviso (5.02:1 sobre blanco) */
+
+  --shadow-elevation: 0 1px 2px rgba(2, 6, 23, 0.06), 0 2px 8px rgba(2, 6, 23, 0.08);
+
+  /* Sidebar (claro). */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0b0f1e;
+  --sidebar-primary: #1d4ed8; /* ítem activo AZUL, cohesión con el acento */
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef2f8;
+  --sidebar-accent-foreground: #0b0f1e;
+  --sidebar-border: #cbd4e1;
+  --sidebar-ring: #2563eb;
+
+  /* Color semántico vivo (claro): púrpura PK del pill (Switch tone="accent"). */
+  --chart-3: #7c3aed; /* pk — 4.90:1 sobre #f1ebfe (AA) */
+
+  /* NUEVO: fondo sutil del tab activo del wizard (azul muy tenue). El texto
+     activo #1e293b sobre #eef4fe = 13.24:1 (AAA). */
+  --tab-active-bg: #eef4fe;
+}
+
+/*
+  Paleta OSCURA (Opción A: elevar = aclarar). La clase `dark` la aplica el
+  script anti-FOUC del <head> y el store de tema (`lib/theme.ts`).
+*/
+.dark {
+  --background: #0b0f17; /* "Deep Slate": azul muy profundo, casi negro */
+  --foreground: #f3f4f6; /* blanco suavizado, nunca #fff (15.59:1 sobre card) */
+
+  --card: #131b2e; /* gris azulado sutil que eleva la tarjeta del fondo */
+  --card-foreground: #f3f4f6;
+
+  --popover: #1a2336; /* superficie elevada: un paso por encima de card (Opción A) */
+  --popover-foreground: #f3f4f6;
+
+  /* Botón primario del design system en OSCURO: superficie clara con texto
+     oscuro (botón claro, texto oscuro — el patrón original del panel). El azul
+     queda como acento, no como botón. #0b0f1e sobre #f1f5f9 = 17.4:1 (AAA). */
+  --primary: #f1f5f9;
+  --primary-foreground: #0b0f1e;
+  --primary-hover: #e2e8f0; /* un paso más tenue al pasar el cursor */
+  --primary-active: #cbd5e1; /* presionado */
+
+  --secondary: #1b2338;
+  --secondary-foreground: #e2e8f0;
+  --secondary-hover: #232d47;
+  --secondary-active: #2b3758;
+
+  --muted: #1b2338;
+  --muted-foreground: #9ca3af; /* texto secundario; AA: 6.76:1 /card, 5.92:1 /input, 4.91:1 /input-elevated */
+
+  --accent: #222c45; /* superficie de hover/activo */
+  --accent-foreground: #f3f4f6;
+  --accent-hover: #2a3654; /* hover de ghost/outline un paso más claro */
+
+  --destructive: #dc2626; /* FONDO de botón: texto blanco 4.83:1 (AA) */
+  --destructive-foreground: #ffffff;
+  --destructive-hover: #e4453f;
+  --destructive-active: #b91c1c;
+  --destructive-text: #f87171; /* TEXTO rojo: 6.39:1 sobre card, 7.15:1 sobre bg */
+
+  /* Borde de CONTROL (requiere 3:1): #627294 = 3.11:1 sobre input #1b2640,
+     3.56:1 sobre card #131b2e (AA). El hex suave pedido (#2d3e6b = 1.44:1) NO
+     llega a 3:1, así que el borde de control conserva AA (restricción #8) y el
+     hex suave va al borde DECORATIVO de card (--border-soft). */
+  --border: #627294;
+  --border-soft: #1e2740; /* borde decorativo de card (sin requisito 3:1): evita doble borde */
+
+  /* Superficies suaves de los pills de resumen (FEAT-001). */
+  --pill-principal-bg: #1d2a44; /* azul profundo tenue para el pill «Principal» */
+  --pill-principal-text: #60a5fa; /* texto del pill principal: 5.63:1 sobre #1d2a44 (AA) */
+  --pill-pk-bg: #2a2347; /* púrpura profundo tenue para el pill «PK» (chart-3 #a78bfa = 5.40:1 AA) */
+
+  --input: #1b2640; /* MÁS CLARO que --card (#131b2e): el campo "despega" (Opción A) */
+  --input-elevated: #243357; /* input dentro de popover/diálogo: un paso más claro */
+  --input-surface: var(--input); /* cascada; la reasigna el contenedor elevado */
+  /* Borde del INPUT en oscuro: el campo ya resalta por ser más claro que la
+     superficie; el borde usa el mismo --border visible (3.11:1 sobre input). */
+  --input-border: #627294;
+
+  --ring: #60a5fa; /* azul acento claro de foco/links (6.75:1 sobre card) */
+
+  --ok-text: #34d399; /* verde claro de TEXTO de éxito (pasa AA sobre card/bg) */
+  --warn-text: #f59e0b; /* ámbar claro de TEXTO de aviso (pasa AA sobre card/bg) */
+
+  --shadow-elevation: 0 1px 2px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+
+  /* Sidebar (oscuro, alineado a la nueva escala). */
+  --sidebar: #0b1120;
+  --sidebar-foreground: #e2e8f0;
+  --sidebar-primary: #2563eb; /* ítem activo AZUL, cohesión con el acento */
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #222c45;
+  --sidebar-accent-foreground: #f8fafc;
+  --sidebar-border: #627294;
+  --sidebar-ring: #60a5fa;
+
+  /* Color semántico vivo (oscuro): púrpura PK del pill (Switch tone="accent"). */
+  --chart-3: #a78bfa; /* pk — 5.40:1 sobre #2a2347 (AA) */
+
+  /* NUEVO: fondo sutil del tab activo del wizard. El texto activo #f3f4f6 sobre
+     #1b2640 = 13.65:1 (AAA). */
+  --tab-active-bg: #1b2640;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-active: var(--secondary-active);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-hover: var(--accent-hover);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-active: var(--destructive-active);
+  --color-destructive-text: var(--destructive-text);
+  --color-ok-text: var(--ok-text);
+  --color-warn-text: var(--warn-text);
+  --color-border-soft: var(--border-soft);
+  --color-pill-principal-bg: var(--pill-principal-bg);
+  --color-pill-principal-text: var(--pill-principal-text);
+  --color-pill-pk-bg: var(--pill-pk-bg);
+  --color-tab-active-bg: var(--tab-active-bg);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-border: var(--input-border);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-chart-3: var(--chart-3);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer components {
+  /*
+    Opción A — "input elevado": dentro de una superficie elevada (diálogo modal
+    o popover/dropdown) los campos suben un paso de luminancia respecto a su
+    card contenedora. Se reasigna la variable en cascada `--input-surface` que
+    consumen los componentes migrados (`bg-[var(--input-surface,var(--input))]`).
+  */
+  [role="dialog"],
+  [data-popover] {
+    --input-surface: var(--input-elevated);
+  }
+
+  /*
+    Respaldo por descendencia para controles NATIVOS que no pasan por los
+    componentes migrados (p. ej. <select>/checkbox crudos): heredan la misma
+    superficie elevada. Al estar en @layer components con selector descendente,
+    prevalece sobre la utilidad `bg-input` de Tailwind; para los migrados es un
+    no-op coherente (misma variable, mismo valor).
+  */
+  [role="dialog"] input,
+  [role="dialog"] select,
+  [data-popover] input,
+  [data-popover] select {
+    background-color: var(--input-surface, var(--input));
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  /*
+    Sombra de elevación sutil para superficies "elevadas" (Card, diálogos). En
+    modo oscuro la jerarquía la da sobre todo el color de superficie; esta sombra
+    es un apoyo discreto para despegar la tarjeta del fondo.
+  */
+  .shadow-elevation {
+    box-shadow: var(--shadow-elevation);
+  }
+}
