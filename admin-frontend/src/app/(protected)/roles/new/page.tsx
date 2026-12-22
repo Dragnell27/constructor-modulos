@@ -8,8 +8,8 @@
  * al listado con un flag de feedback, y ante error muestra el mensaje del backend
  * en un `FeedbackBanner`.
  *
- * Como salvaguarda de UI, si el usuario no puede crear roles en el país
- * seleccionado se le redirige al listado. La seguridad REAL la aplica el backend.
+ * Como salvaguarda de UI, si el usuario no puede crear roles se le redirige al
+ * listado. La seguridad REAL la aplica el backend.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -25,25 +25,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { FeedbackBanner } from "@/components/feedback-banner";
-import { getCountry, subscribeCountry } from "@/lib/country";
 import { usePermissions } from "@/lib/use-permissions";
 import { can } from "@/lib/permissions";
 import { useCreateRole } from "@/features/roles/hooks";
 import { RoleForm, type RoleFormValues } from "../role-form";
 
-/** Lee de forma reactiva (y SSR-safe) el país seleccionado en el selector. */
-function useSelectedCountry(): string {
-  return React.useSyncExternalStore(
-    subscribeCountry,
-    () => getCountry() ?? "",
-    () => "",
-  );
-}
-
 export default function RoleCreatePage() {
   const router = useRouter();
   const perms = usePermissions();
-  const country = useSelectedCountry();
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
   const createRole = useCreateRole({
@@ -61,10 +50,10 @@ export default function RoleCreatePage() {
   // actúa cuando ya hay permisos hidratados (perms no vacío) para no redirigir
   // durante el primer render del cliente.
   React.useEffect(() => {
-    if (perms.length > 0 && !can(perms, "roles", "crear", country)) {
+    if (perms.length > 0 && !can(perms, "roles", "crear")) {
       router.replace("/roles");
     }
-  }, [perms, country, router]);
+  }, [perms, router]);
 
   const handleSubmit = React.useCallback(
     (values: RoleFormValues) => {
@@ -87,7 +76,7 @@ export default function RoleCreatePage() {
         <CardHeader>
           <CardTitle className="text-xl">Crear rol</CardTitle>
           <CardDescription>
-            Asigna un nombre y marca los permisos recurso × acción por país.
+            Asigna un nombre y marca los permisos recurso × acción.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

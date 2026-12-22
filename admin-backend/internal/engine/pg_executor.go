@@ -86,22 +86,22 @@ func (e *PGExecutor) Invalidate(slug string) {
 // las columnas a la lista blanca y paginando con LIMIT/OFFSET parametrizados.
 // Es el listado BASE (sin filtro de acción): delega en listCore con la acción
 // cero valor e input nil, de modo que el SQL es byte-por-byte el de hoy.
-func (e *PGExecutor) List(ctx context.Context, def modules.Definition, country string, q ListQuery) ([]map[string]any, Pagination, error) {
-	return e.listCore(ctx, def, country, q, modules.Action{}, nil)
+func (e *PGExecutor) List(ctx context.Context, def modules.Definition, q ListQuery) ([]map[string]any, Pagination, error) {
+	return e.listCore(ctx, def, q, modules.Action{}, nil)
 }
 
 // ListFiltered ejecuta el listado del módulo aplicando, además de las
 // condiciones estáticas, el WHERE derivado de los campos LLENOS de la acción
 // SELECT. Comparte exactamente el cuerpo de List (pool, COUNT/SELECT,
 // LIMIT/OFFSET, scanRows) vía listCore, pasando act,input a buildListSQL.
-func (e *PGExecutor) ListFiltered(ctx context.Context, def modules.Definition, country string, q ListQuery, act modules.Action, input map[string]any) ([]map[string]any, Pagination, error) {
-	return e.listCore(ctx, def, country, q, act, input)
+func (e *PGExecutor) ListFiltered(ctx context.Context, def modules.Definition, q ListQuery, act modules.Action, input map[string]any) ([]map[string]any, Pagination, error) {
+	return e.listCore(ctx, def, q, act, input)
 }
 
 // listCore es el cuerpo compartido por List y ListFiltered: compone el SELECT +
 // COUNT (opcionalmente con el WHERE de filtro de la acción), abre el pool y
 // pagina. Con act cero valor e input nil el SQL es idéntico al listado base.
-func (e *PGExecutor) listCore(ctx context.Context, def modules.Definition, country string, q ListQuery, act modules.Action, input map[string]any) ([]map[string]any, Pagination, error) {
+func (e *PGExecutor) listCore(ctx context.Context, def modules.Definition, q ListQuery, act modules.Action, input map[string]any) ([]map[string]any, Pagination, error) {
 	listAct, ok := findListAction(def)
 	if !ok {
 		return nil, Pagination{}, fmt.Errorf("engine: el módulo %q no define una acción Listar", def.Slug)
@@ -673,7 +673,7 @@ func modulesNormalizeJoin(jt string) string {
 
 // Exec ejecuta una Acción de escritura (INSERT/UPDATE/DELETE) construida con la
 // lista blanca y parámetros ligados. El input ya viene validado por el router.
-func (e *PGExecutor) Exec(ctx context.Context, def modules.Definition, country string, act modules.Action, input map[string]any) (any, string, error) {
+func (e *PGExecutor) Exec(ctx context.Context, def modules.Definition, act modules.Action, input map[string]any) (any, string, error) {
 	spec := modules.MultiTableFromFetchMapping(def.FetchMapping)
 
 	// Materializa los valores constantes declarados por la acción ANTES de

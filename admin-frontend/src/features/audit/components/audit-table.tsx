@@ -11,7 +11,7 @@
  * y rango de fechas.
  *
  * Cada fila muestra fecha, actor, recurso, acción, id de objeto (monoespaciado),
- * país y resultado (éxito/error con color), y permite expandir el payload de
+ * y resultado (éxito/error con color), y permite expandir el payload de
  * entrada registrado. El estado "sin resultados" lo maneja `ResourceTable` sin
  * error; un error real de red/servidor se muestra como banner inline.
  */
@@ -242,12 +242,6 @@ export function AuditTable() {
         render: (row) => (
           <span className="font-mono text-xs">{row.objectId || "—"}</span>
         ),
-      },
-      {
-        key: "country",
-        header: "País",
-        render: (row) =>
-          row.country ? row.country.toUpperCase() : "—",
       },
       {
         key: "outcome",

@@ -12,10 +12,9 @@ package auth
 // Criterio exacto elegido (pragmático): el conjunto habilita la administración
 // si existe AL MENOS UN permiso cuyo Resource sea ResourceUsers Y AL MENOS UN
 // permiso cuyo Resource sea ResourceRoles. No se exige una acción concreta
-// (ver/crear/editar/eliminar) ni que ambos permisos pertenezcan al mismo país:
-// basta con poder administrar usuarios y roles en algún país. La ausencia de uno
-// de los dos recursos implica que el usuario no puede sostener la administración
-// por sí solo, por lo que no cuenta como administrador a efectos de la
+// (ver/crear/editar/eliminar): basta con poder administrar usuarios y roles. La
+// ausencia de uno de los dos recursos implica que el usuario no puede sostener
+// la administración por sí solo, por lo que no cuenta como administrador a efectos de la
 // salvaguarda.
 //
 // Es una función pura y nunca entra en pánico, incluso con el valor cero

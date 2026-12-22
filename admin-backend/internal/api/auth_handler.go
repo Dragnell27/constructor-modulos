@@ -55,17 +55,16 @@ type publicUser struct {
 }
 
 // permissionDTO es la forma explícita de un permiso efectivo que el backend expone
-// al admin-frontend: la terna {resource, action, country}. Es más fácil de
+// al admin-frontend: la dupla {resource, action}. Es más fácil de
 // consumir por el front que la forma compacta del claim y mantiene coherencia
 // entre la respuesta de /auth/login y /auth/me (Req. 7.2, 7.4, 12.5).
 type permissionDTO struct {
 	Resource string `json:"resource"`
 	Action   string `json:"action"`
-	Country  string `json:"country"`
 }
 
 // permissionsToDTO convierte un conjunto de permisos efectivos a la lista de
-// ternas explícitas que se serializa en las respuestas. Devuelve siempre un
+// duplas explícitas que se serializa en las respuestas. Devuelve siempre un
 // slice no nil (vacío si no hay permisos) para que el front reciba `[]`.
 func permissionsToDTO(perms auth.EffectivePermissions) []permissionDTO {
 	list := perms.List()
@@ -74,32 +73,28 @@ func permissionsToDTO(perms auth.EffectivePermissions) []permissionDTO {
 		out = append(out, permissionDTO{
 			Resource: string(p.Resource),
 			Action:   string(p.Action),
-			Country:  p.Country,
 		})
 	}
 	return out
 }
 
 // modulePermissionDTO es la forma explícita de un permiso de módulo dinámico
-// (module-builder) que el backend expone al front: {slug, action, country}. El
-// front la usa para decidir la visibilidad de módulos y botones (Req. 11.3,
-// 11.4). country "*" denota un módulo sin ámbito de país.
+// (module-builder) que el backend expone al front: {slug, action}. El front la
+// usa para decidir la visibilidad de módulos y botones (Req. 11.3, 11.4).
 type modulePermissionDTO struct {
-	Slug    string `json:"slug"`
-	Action  string `json:"action"`
-	Country string `json:"country"`
+	Slug   string `json:"slug"`
+	Action string `json:"action"`
 }
 
 // modulePermissionsToDTO convierte un conjunto de permisos de módulo a la lista
-// de ternas explícitas. Devuelve siempre un slice no nil.
+// de duplas explícitas. Devuelve siempre un slice no nil.
 func modulePermissionsToDTO(perms auth.EffectiveModulePermissions) []modulePermissionDTO {
 	list := perms.List()
 	out := make([]modulePermissionDTO, 0, len(list))
 	for _, p := range list {
 		out = append(out, modulePermissionDTO{
-			Slug:    p.Slug,
-			Action:  string(p.Action),
-			Country: p.Country,
+			Slug:   p.Slug,
+			Action: string(p.Action),
 		})
 	}
 	return out
@@ -220,7 +215,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 // (id, username, role) y sus permisos efectivos a partir de los claims del JWT
 // de sesión que el middleware de autenticación (tarea 4.1) depositó en el
 // *gin.Context. Los permisos se toman del propio claim (claims.EffectivePermissions)
-// y se serializan como lista de ternas {resource, action, country}, la misma
+// y se serializan como lista de duplas {resource, action}, la misma
 // forma que /auth/login, para que el front renderice la UI según ellos
 // (Req. 4, 5, 7.2, 7.4). Si no hay claims en el contexto responde 401, ya que
 // la ruta debió pasar por el middleware de sesión.

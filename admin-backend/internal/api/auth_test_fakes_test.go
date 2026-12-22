@@ -43,43 +43,38 @@ func (r *fakeRolesRepo) setPerms(userID string, perms auth.EffectivePermissions)
 }
 
 // testAllPermissions construye el conjunto de permisos efectivos que concede
-// TODAS las acciones de TODOS los recursos del catálogo en cada país indicado.
-// Representa a un administrador total y es la base de los tokens de prueba con
-// rol admin.
-func testAllPermissions(countries ...string) auth.EffectivePermissions {
+// TODAS las acciones de TODOS los recursos del catálogo. Representa a un
+// administrador total y es la base de los tokens de prueba con rol admin.
+func testAllPermissions() auth.EffectivePermissions {
 	var list []auth.Permission
-	for _, country := range countries {
-		for _, res := range auth.AllResources() {
-			for _, act := range auth.ActionsForResource(res) {
-				list = append(list, auth.Permission{Resource: res, Action: act, Country: country})
-			}
+	for _, res := range auth.AllResources() {
+		for _, act := range auth.ActionsForResource(res) {
+			list = append(list, auth.Permission{Resource: res, Action: act})
 		}
 	}
 	return auth.NewEffectivePermissions(list)
 }
 
 // testViewerPermissions construye el conjunto de permisos de un "viewer":
-// únicamente la acción `ver` sobre cada recurso del catálogo en cada país
-// indicado. Permite las lecturas (GET) pero no las escrituras.
-func testViewerPermissions(countries ...string) auth.EffectivePermissions {
+// únicamente la acción `ver` sobre cada recurso del catálogo. Permite las
+// lecturas (GET) pero no las escrituras.
+func testViewerPermissions() auth.EffectivePermissions {
 	var list []auth.Permission
-	for _, country := range countries {
-		for _, res := range auth.AllResources() {
-			list = append(list, auth.Permission{Resource: res, Action: auth.ActionVer, Country: country})
-		}
+	for _, res := range auth.AllResources() {
+		list = append(list, auth.Permission{Resource: res, Action: auth.ActionVer})
 	}
 	return auth.NewEffectivePermissions(list)
 }
 
 // testPermsForRole devuelve los permisos efectivos que corresponden al rol
-// legacy dado en los países indicados: admin → todas las acciones; cualquier
-// otro (viewer) → solo lectura. Reproduce, para las pruebas, la relación
-// rol→permisos que en producción resuelve roles.Repository.
-func testPermsForRole(role string, countries ...string) auth.EffectivePermissions {
+// legacy dado: admin → todas las acciones; cualquier otro (viewer) → solo
+// lectura. Reproduce, para las pruebas, la relación rol→permisos que en
+// producción resuelve roles.Repository.
+func testPermsForRole(role string) auth.EffectivePermissions {
 	if role == users.RoleAdmin {
-		return testAllPermissions(countries...)
+		return testAllPermissions()
 	}
-	return testViewerPermissions(countries...)
+	return testViewerPermissions()
 }
 
 func (r *fakeRolesRepo) List(context.Context) ([]roles.Role, error) { return nil, nil }
@@ -146,13 +141,7 @@ func (r *authTestFakeRepo) List(context.Context) ([]users.User, error) { return 
 
 func (r *authTestFakeRepo) SetRoles(context.Context, string, []string) error { return nil }
 
-func (r *authTestFakeRepo) SetCountries(context.Context, string, []string) error { return nil }
-
-func (r *authTestFakeRepo) CountriesForUser(context.Context, string) ([]string, error) {
-	return nil, nil
-}
-
-func (r *authTestFakeRepo) UpdateRolesStatusAndCountries(context.Context, string, []string, bool, []string) error {
+func (r *authTestFakeRepo) UpdateRolesAndStatus(context.Context, string, []string, bool) error {
 	return nil
 }
 
@@ -180,13 +169,7 @@ func (r *routerTestFakeRepo) List(context.Context) ([]users.User, error) { retur
 
 func (r *routerTestFakeRepo) SetRoles(context.Context, string, []string) error { return nil }
 
-func (r *routerTestFakeRepo) SetCountries(context.Context, string, []string) error { return nil }
-
-func (r *routerTestFakeRepo) CountriesForUser(context.Context, string) ([]string, error) {
-	return nil, nil
-}
-
-func (r *routerTestFakeRepo) UpdateRolesStatusAndCountries(context.Context, string, []string, bool, []string) error {
+func (r *routerTestFakeRepo) UpdateRolesAndStatus(context.Context, string, []string, bool) error {
 	return nil
 }
 

@@ -1,4 +1,4 @@
--- Migration 000005 (down): revierte el constructor de módulos low-code.
+-- Migration 000004 (down): revierte el constructor de módulos low-code.
 -- Elimina en orden inverso al up para respetar las claves foráneas.
 
 DROP INDEX IF EXISTS idx_module_actions_module_id;

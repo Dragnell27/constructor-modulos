@@ -1,5 +1,5 @@
 -- Feature: module-builder
--- Migration 000007 (up): remoción profunda del origen "API HTTP". El origen API
+-- Migration 000006 (up): remoción profunda del origen "API HTTP". El origen API
 -- fue retirado del constructor (Fase 1) y no existen filas source_type='api'
 -- (verificado: 0 filas), por lo que no se borran filas; solo se eliminan las
 -- columnas específicas de API. secrets_enc y source_type se CONSERVAN

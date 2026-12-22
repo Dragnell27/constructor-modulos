@@ -39,13 +39,13 @@ func TestActionsForConnections(t *testing.T) {
 }
 
 // TestSplitEffectivePermissions_RoutesConnections verifica que un permiso
-// `connections` se enruta a modperms bajo el slug reservado __connections__,
-// conservando el país (paridad con module-builder → __defs__).
+// `connections` se enruta a modperms bajo el slug reservado __connections__
+// (paridad con module-builder → __defs__).
 func TestSplitEffectivePermissions_RoutesConnections(t *testing.T) {
 	eff := NewEffectivePermissions([]Permission{
-		{Resource: ResourceConnections, Action: ActionCrear, Country: "gt"},
-		{Resource: ResourceModuleBuilder, Action: ActionVer, Country: "gt"},
-		{Resource: ResourceUsers, Action: ActionVer, Country: "gt"},
+		{Resource: ResourceConnections, Action: ActionCrear},
+		{Resource: ResourceModuleBuilder, Action: ActionVer},
+		{Resource: ResourceUsers, Action: ActionVer},
 	})
 	static, modperms := SplitEffectivePermissions(eff)
 
@@ -55,39 +55,20 @@ func TestSplitEffectivePermissions_RoutesConnections(t *testing.T) {
 			t.Fatal("connections no debería permanecer en el conjunto estático")
 		}
 	}
-	// connections debe evaluarse bajo __connections__ con su país.
-	if !HasModulePermission(modperms, ConnectionsSlug, ActionCrear, "gt") {
-		t.Fatal("connections debería autorizarse bajo __connections__ en gt")
+	// users sí permanece en el conjunto estático.
+	if !HasPermission(static, ResourceUsers, ActionVer) {
+		t.Fatal("users debería permanecer en el conjunto estático")
 	}
-	// El país se sella: otro país no autoriza.
-	if HasModulePermission(modperms, ConnectionsSlug, ActionCrear, "mx") {
-		t.Fatal("connections no debería autorizarse en un país distinto")
+	// connections debe evaluarse bajo __connections__.
+	if !HasModulePermission(modperms, ConnectionsSlug, ActionCrear) {
+		t.Fatal("connections debería autorizarse bajo __connections__")
+	}
+	// Una acción no concedida no autoriza.
+	if HasModulePermission(modperms, ConnectionsSlug, ActionEliminar) {
+		t.Fatal("connections no debería autorizar una acción no concedida")
 	}
 	// Paridad: module-builder sigue bajo __defs__.
-	if !HasModulePermission(modperms, ModuleDefsSlug, ActionVer, "gt") {
+	if !HasModulePermission(modperms, ModuleDefsSlug, ActionVer) {
 		t.Fatal("module-builder debería autorizarse bajo __defs__ (paridad)")
-	}
-}
-
-// TestConnectionsCountrySeal_ParityWithModuleBuilder fija por prueba que
-// `connections` y `module-builder` se sellan igual por país: el permiso concedido
-// en un país no autoriza en otro (misma semántica que el guard reutilizado).
-func TestConnectionsCountrySeal_ParityWithModuleBuilder(t *testing.T) {
-	eff := NewEffectivePermissions([]Permission{
-		{Resource: ResourceConnections, Action: ActionEditar, Country: "gt"},
-		{Resource: ResourceModuleBuilder, Action: ActionEditar, Country: "gt"},
-	})
-	_, modperms := SplitEffectivePermissions(eff)
-
-	for _, slug := range []string{ConnectionsSlug, ModuleDefsSlug} {
-		if !HasModulePermission(modperms, slug, ActionEditar, "gt") {
-			t.Errorf("%s: debería autorizar en gt", slug)
-		}
-		if HasModulePermission(modperms, slug, ActionEditar, "") {
-			t.Errorf("%s: país vacío no debería autorizar", slug)
-		}
-		if HasModulePermission(modperms, slug, ActionEditar, "mx") {
-			t.Errorf("%s: país distinto no debería autorizar", slug)
-		}
 	}
 }

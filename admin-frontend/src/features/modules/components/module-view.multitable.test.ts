@@ -15,7 +15,6 @@ function multiDef(): ModuleDefinition {
     slug: "pagos-clientes",
     name: "Pagos",
     sourceType: "postgres",
-    countryScope: "none",
     fetchMapping: {
       table: "pagos",
       foreignTables: [{ table: "clientes" }],

@@ -24,11 +24,6 @@ const (
 	routerTestSecret         = "router-test-session-secret-0123456789"
 	routerTestExpiresMinutes = 60
 	routerTestCORSOrigin     = "https://admin.example.com"
-	// routerTestCountry es el país efectivo por defecto del router de prueba.
-	// RequirePermission autoriza las ternas en el país efectivo, por lo que el
-	// router debe resolver uno (si no, rechazaría de forma defensiva) y los
-	// tokens de prueba portan permisos para este país.
-	routerTestCountry = "gt"
 )
 
 // routerTestFakeRepo es un repositorio de usuarios en memoria para construir un
@@ -94,12 +89,10 @@ func routerTestNewEnv(t *testing.T) *routerTestEnv {
 	authHandler := NewAuthHandler(repo, newFakeRolesRepo(), routerTestSecret, routerTestExpiresMinutes)
 
 	deps := RouterDeps{
-		SessionSecret:       routerTestSecret,
-		CORSAllowedOrigin:   routerTestCORSOrigin,
-		DefaultCountry:      routerTestCountry,
-		ConfiguredCountries: []string{routerTestCountry},
-		Auth:                authHandler,
-		Roles:               NewRolesHandler(newFakeRolesRepo(), newFakeModulesRepo()),
+		SessionSecret:     routerTestSecret,
+		CORSAllowedOrigin: routerTestCORSOrigin,
+		Auth:              authHandler,
+		Roles:             NewRolesHandler(newFakeRolesRepo(), newFakeModulesRepo()),
 	}
 
 	return &routerTestEnv{router: NewRouter(deps), repo: repo}
@@ -114,10 +107,9 @@ func routerTestToken(t *testing.T, role string) string {
 		Username: role + "-user",
 		Role:     role,
 	}
-	// El token porta los permisos efectivos propios del rol en el país efectivo
-	// del router (routerTestCountry): admin → todas las acciones; viewer → solo
-	// lectura. Así RequirePermission autoriza/deniega según corresponde.
-	perms := testPermsForRole(role, routerTestCountry)
+	// El token porta los permisos efectivos propios del rol: admin → todas las
+	// acciones; viewer → solo lectura. Así RequirePermission autoriza/deniega según corresponde.
+	perms := testPermsForRole(role)
 	token, err := auth.IssueSessionToken(user, perms, nil, routerTestSecret, routerTestExpiresMinutes)
 	if err != nil {
 		t.Fatalf("no se pudo emitir el token de prueba (%s): %v", role, err)
@@ -354,10 +346,10 @@ func TestRouter_CORS_PreflightReturns204WithAllowOrigin(t *testing.T) {
 	if got := rec.Header().Get("Access-Control-Allow-Origin"); got != routerTestCORSOrigin {
 		t.Errorf("Access-Control-Allow-Origin esperado %q, obtuvo %q", routerTestCORSOrigin, got)
 	}
-	// El selector de país envía X-Country, por lo que debe estar permitido en el
+	// El front envía Authorization, por lo que debe estar permitido en el
 	// preflight; de lo contrario el navegador bloquea la petición por CORS.
-	if got := rec.Header().Get("Access-Control-Allow-Headers"); !strings.Contains(got, "X-Country") {
-		t.Errorf("Access-Control-Allow-Headers = %q; debe incluir X-Country", got)
+	if got := rec.Header().Get("Access-Control-Allow-Headers"); !strings.Contains(got, "Authorization") {
+		t.Errorf("Access-Control-Allow-Headers = %q; debe incluir Authorization", got)
 	}
 }
 

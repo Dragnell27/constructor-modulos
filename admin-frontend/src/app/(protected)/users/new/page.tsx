@@ -15,8 +15,8 @@
  * contraseña que cumple la política antes de crear, pero la fuente de verdad es
  * la que devuelve el backend.
  *
- * La ruta está guardada por permiso: si el usuario no tiene `users:crear` sobre
- * el país seleccionado se redirige al listado (salvaguarda de UI; el backend aplica
+ * La ruta está guardada por permiso: si el usuario no tiene `users:crear` se
+ * redirige al listado (salvaguarda de UI; el backend aplica
  * la seguridad real) (Req. 16.6).
  */
 import * as React from "react";
@@ -38,7 +38,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FeedbackBanner } from "@/components/feedback-banner";
 import { useRoles } from "@/features/roles/hooks";
-import { useCountriesMeta } from "@/features/meta/hooks";
 import { useCreateUser } from "@/features/users/hooks";
 import {
   userCreateSchema,
@@ -46,16 +45,6 @@ import {
 } from "@/features/users/schema";
 import { usePermissions } from "@/lib/use-permissions";
 import { can, generatePassword } from "@/lib/permissions";
-import { countryLabel, getCountry, subscribeCountry } from "@/lib/country";
-
-/** Lee el país seleccionado de forma reactiva y SSR-safe (igual que el selector). */
-function useSelectedCountry(): string | null {
-  return React.useSyncExternalStore(
-    subscribeCountry,
-    () => getCountry(),
-    () => null,
-  );
-}
 
 /** Bloque destacado que muestra una contraseña generada con botón de copiar. */
 function GeneratedPasswordNotice({ password }: { readonly password: string }) {
@@ -110,8 +99,7 @@ function GeneratedPasswordNotice({ password }: { readonly password: string }) {
 function UserCreateContent() {
   const router = useRouter();
   const perms = usePermissions();
-  const country = useSelectedCountry() ?? "";
-  const allowed = can(perms, "users", "crear", country);
+  const allowed = can(perms, "users", "crear");
 
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [generatedPassword, setGeneratedPassword] = React.useState<
@@ -128,14 +116,6 @@ function UserCreateContent() {
   const roles = rolesResult?.items ?? [];
 
   const {
-    data: countriesMeta,
-    isLoading: countriesLoading,
-    isError: countriesError,
-    error: countriesErrorObj,
-  } = useCountriesMeta();
-  const availableCountries = countriesMeta?.countries ?? [];
-
-  const {
     control,
     register,
     handleSubmit,
@@ -143,7 +123,7 @@ function UserCreateContent() {
     formState: { errors },
   } = useForm<UserCreateInput>({
     resolver: zodResolver(userCreateSchema),
-    defaultValues: { username: "", roleIds: [], countries: [] },
+    defaultValues: { username: "", roleIds: [] },
   });
 
   const createUser = useCreateUser({
@@ -152,7 +132,7 @@ function UserCreateContent() {
       setGeneratedPassword(result.generatedPassword);
       setErrorMessage(null);
       setPreview("");
-      reset({ username: "", roleIds: [], countries: [] });
+      reset({ username: "", roleIds: [] });
     },
     onError: (apiError) => {
       setErrorMessage(
@@ -295,73 +275,6 @@ function UserCreateContent() {
             ) : null}
           </fieldset>
 
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium leading-none text-foreground">
-              Países
-            </legend>
-            <p className="text-sm text-muted-foreground">
-              Selecciona los países en los que el usuario podrá operar.
-            </p>
-
-            {countriesLoading ? (
-              <div
-                className="flex items-center gap-2 text-sm text-muted-foreground"
-                role="status"
-              >
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                Cargando países...
-              </div>
-            ) : countriesError ? (
-              <FeedbackBanner
-                tone="error"
-                message={
-                  countriesErrorObj?.message ??
-                  "No se pudieron cargar los países. Intenta de nuevo."
-                }
-              />
-            ) : availableCountries.length === 0 ? (
-              <p className="rounded-md border border-border bg-input px-3 py-2 text-sm text-muted-foreground">
-                No hay países configurados.
-              </p>
-            ) : (
-              <Controller
-                control={control}
-                name="countries"
-                render={({ field }) => (
-                  <div className="space-y-2 rounded-md border border-border bg-input p-3">
-                    {availableCountries.map((code) => {
-                      const checked = field.value.includes(code);
-                      return (
-                        <label
-                          key={code}
-                          className="flex items-center gap-2 text-sm text-foreground"
-                        >
-                          <input
-                            type="checkbox"
-                            className="size-4 rounded border-input accent-primary"
-                            checked={checked}
-                            onChange={(event) => {
-                              const next = event.target.checked
-                                ? [...field.value, code]
-                                : field.value.filter((c) => c !== code);
-                              field.onChange(next);
-                            }}
-                          />
-                          {countryLabel(code)}
-                        </label>
-                      );
-                    })}
-                  </div>
-                )}
-              />
-            )}
-
-            {errors.countries ? (
-              <p className="text-sm text-destructive">
-                {errors.countries.message}
-              </p>
-            ) : null}
-          </fieldset>
 
           <div className="space-y-1.5">
             <Label htmlFor="password-preview">

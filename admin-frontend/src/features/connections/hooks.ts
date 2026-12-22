@@ -3,7 +3,7 @@
 /**
  * Hooks TanStack Query de las plantillas de conexión (connection-templates),
  * espejo de features/modules/hooks.ts. Todas las llamadas pasan por apiClient
- * (hereda Authorization y X-Country). La autorización real la aplica el backend.
+ * (hereda Authorization). La autorización real la aplica el backend.
  */
 import {
   useMutation,

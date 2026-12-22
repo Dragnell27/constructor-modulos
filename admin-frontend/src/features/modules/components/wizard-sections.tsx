@@ -383,7 +383,7 @@ export interface SectionProps {
  * definición completa con el hook del modo edición (`useModuleDef` →
  * GET /module-defs/:slug) y llama a `onCopy` con ella; el asistente la mapea con
  * `fromCopyableDefinition`, que precarga campos/acciones/mapeos/listParams/
- * condiciones/ámbito de país/menuPath y DEJA sin copiar la conexión, el slug y
+ * condiciones/menuPath y DEJA sin copiar la conexión, el slug y
  * el nombre. Reemplaza la configuración actual del formulario.
  */
 export function CopyConfigPicker({
@@ -915,7 +915,7 @@ function AuxTableRow({
       <div className="flex items-end gap-2">
         <div className="flex-1 space-y-1.5">
           <Label>Tabla auxiliar</Label>
-          <Input value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="countries" />
+          <Input value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="categorias" />
         </div>
         <Button type="button" variant="destructive" size="sm" onClick={onRemove}>
           Quitar
@@ -2870,8 +2870,8 @@ function ActionFieldRow({
                         ) : null}
                       </div>
                     ) : null}
-                    {/* Valor literal fijo que se envía siempre (p. ej. un header
-                        country: gt). Análogo al bloque de source==='row'. */}
+                    {/* Valor literal fijo que se envía siempre (p. ej. un campo
+                        estado: activo). Análogo al bloque de source==='row'. */}
                     {f.source === "constant" ? (
                       <div className="space-y-1">
                         <Label>Valor constante</Label>

@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// templateRow mapea la tabla `connection_templates` (migraciones 000008 y 000010). El campo
+// templateRow mapea la tabla `connection_templates` (migraciones 000007 y 000009). El campo
 // `fields` guarda la ESTRUCTURA de los campos (JSONB, NO sensible); `secrets_enc`
 // es el bundle cifrado de valores FIJOS (BYTEA, AES-GCM). Los ids los genera la
 // BD con gen_random_uuid() cuando no se asignan.

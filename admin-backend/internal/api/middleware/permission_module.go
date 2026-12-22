@@ -20,12 +20,10 @@ type ModuleActionLoader func(ctx *gin.Context, slug string) ([]auth.Action, bool
 //
 //  1. Recupera los permisos de módulo del contexto (los deja SessionAuth al
 //     decodificar `modperms`). Si no hay, 401 (ruta sin sesión).
-//  2. Recupera el país efectivo (contextKeyEffectiveCountry, el mismo literal
-//     que usa RequirePermission para no acoplar middleware↔api).
-//  3. Carga las acciones declaradas del módulo con el loader inyectado y valida
+//  2. Carga las acciones declaradas del módulo con el loader inyectado y valida
 //     que `action` pertenezca a ellas; si el módulo no existe o la acción no
 //     está declarada, 403.
-//  4. Evalúa auth.HasModulePermission(modperms, slug, action, país); si falla,
+//  3. Evalúa auth.HasModulePermission(modperms, slug, action); si falla,
 //     403 AUTH_FORBIDDEN (misma semántica y helper que RequirePermission).
 //
 // El slug se toma del parámetro de ruta `:slug`.
@@ -39,12 +37,6 @@ func RequireModulePermission(loader ModuleActionLoader, action auth.Action) gin.
 			return
 		}
 
-		country, ok := effectiveCountry(c)
-		if !ok || country == "" {
-			abortForbidden(c, "AUTH_FORBIDDEN", "No tienes permisos para realizar esta operación")
-			return
-		}
-
 		// El módulo debe existir y declarar la acción solicitada.
 		if loader != nil {
 			declared, found := loader(c, slug)
@@ -54,7 +46,7 @@ func RequireModulePermission(loader ModuleActionLoader, action auth.Action) gin.
 			}
 		}
 
-		if !auth.HasModulePermission(modperms, slug, action, country) {
+		if !auth.HasModulePermission(modperms, slug, action) {
 			abortForbidden(c, "AUTH_FORBIDDEN", "No tienes permisos para realizar esta operación")
 			return
 		}
@@ -77,12 +69,7 @@ func RequireModuleDefsPermission(defsSlug string, action auth.Action) gin.Handle
 			abortUnauthorized(c, "AUTH_MISSING_TOKEN", "Falta el token de sesión o el formato de la cabecera Authorization es inválido")
 			return
 		}
-		country, ok := effectiveCountry(c)
-		if !ok || country == "" {
-			abortForbidden(c, "AUTH_FORBIDDEN", "No tienes permisos para realizar esta operación")
-			return
-		}
-		if !auth.HasModulePermission(modperms, defsSlug, action, country) {
+		if !auth.HasModulePermission(modperms, defsSlug, action) {
 			abortForbidden(c, "AUTH_FORBIDDEN", "No tienes permisos para realizar esta operación")
 			return
 		}

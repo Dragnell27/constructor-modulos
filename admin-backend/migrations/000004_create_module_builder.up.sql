@@ -1,5 +1,5 @@
 -- Feature: module-builder
--- Migration 000005 (up): definiciones de módulos low-code, sus orígenes de
+-- Migration 000004 (up): definiciones de módulos low-code, sus orígenes de
 -- datos (con credenciales cifradas) y sus acciones. La configuración flexible
 -- vive en columnas JSONB; las invariantes consultables (slug único, tipo de
 -- origen, lista blanca de Postgres) viven en columnas relacionales.
@@ -12,7 +12,6 @@ CREATE TABLE IF NOT EXISTS module_definitions (
     slug            VARCHAR(64)  NOT NULL UNIQUE,          -- kebab-case; Req. 1.2, 1.3
     name            VARCHAR(150) NOT NULL,
     source_type     VARCHAR(16)  NOT NULL,                 -- 'api' | 'postgres' (Req. 3, 4)
-    country_scope   VARCHAR(16)  NOT NULL DEFAULT 'none',  -- 'none' | 'multi' (Req. 11.7)
     fetch_mapping   JSONB        NOT NULL DEFAULT '{}',     -- Req. 5
     display_mapping JSONB        NOT NULL DEFAULT '{}',     -- Req. 6
     list_params     JSONB        NOT NULL DEFAULT '{}',     -- paginación/orden/filtros declarados (Req. 9.3, 9.4, 9.5)

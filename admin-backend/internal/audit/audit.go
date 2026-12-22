@@ -1,7 +1,7 @@
 // Package audit implementa la bitácora de auditoría del panel: el registro de
-// las operaciones de escritura (quién, qué, sobre qué objeto, cuándo, país y
+// las operaciones de escritura (quién, qué, sobre qué objeto, cuándo y
 // resultado) y su consulta filtrada. La persistencia es en PostgreSQL (tabla
-// audit_logs, migración 000004).
+// audit_logs, migración 000003).
 //
 // El registro es un EFECTO SECUNDARIO best-effort: un fallo al insertar una
 // entrada nunca debe hacer fallar la operación principal (lo decide el llamador,
@@ -27,7 +27,6 @@ type Entry struct {
 	Resource   string                 `json:"resource"`
 	Action     string                 `json:"action"`
 	ObjectID   string                 `json:"objectId"`
-	Country    string                 `json:"country"`
 	Outcome    string                 `json:"outcome"`
 	StatusCode int                    `json:"statusCode"`
 	ErrorCode  string                 `json:"errorCode"`

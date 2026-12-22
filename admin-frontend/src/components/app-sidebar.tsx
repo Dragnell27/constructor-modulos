@@ -11,10 +11,9 @@
  *
  * Visibilidad por permisos (Req. 9.2, 9.3): cada entrada se condiciona a que los
  * Permisos_Efectivos del usuario incluyan la acción `ver` sobre el Recurso del
- * módulo en el país seleccionado. Los módulos Usuarios y Roles sólo aparecen si
- * el usuario puede ver los recursos `users` / `roles` respectivamente. El país
- * seleccionado se lee de forma reactiva de `lib/country` (el mismo que alimenta
- * la cabecera `X-Country`). La seguridad real la aplica siempre el backend
+ * módulo. Los módulos Usuarios y Roles sólo aparecen si el usuario puede ver
+ * los recursos `users` / `roles` respectivamente. La seguridad real la aplica
+ * siempre el backend
  * (design.md, Security); esto es sólo visibilidad de la UI.
  *
  * Para el rol `viewer` se expone un distintivo "Solo lectura" que comunica que
@@ -30,7 +29,6 @@ import { cn } from "@/lib/utils";
 import { useRole } from "@/lib/use-role";
 import { can, canModule } from "@/lib/permissions";
 import { usePermissions, useModulePermissions } from "@/lib/use-permissions";
-import { getCountry, subscribeCountry } from "@/lib/country";
 import {
   type ExpandedFolders,
   folderPath,
@@ -46,19 +44,6 @@ import { NAV_GROUPS, NAV_ITEMS } from "@/features/navigation/nav-items";
 
 /** Snapshot estable (todo contraído) para el servidor y el primer render. */
 const EMPTY_FOLDERS: ExpandedFolders = {};
-
-/**
- * Lee el país seleccionado de forma reactiva y SSR-safe (igual que el selector
- * de país). En el servidor y en el primer render del cliente devuelve `""` para
- * evitar desajustes de hidratación; tras montar refleja la selección real.
- */
-function useSelectedCountry(): string {
-  return React.useSyncExternalStore(
-    subscribeCountry,
-    () => getCountry() ?? "",
-    () => "",
-  );
-}
 
 /**
  * Lee el mapa de carpetas expandidas del menú de forma reactiva y SSR-safe. En
@@ -230,22 +215,21 @@ export function AppSidebar() {
   const role = useRole();
   const perms = usePermissions();
   const modperms = useModulePermissions();
-  const country = useSelectedCountry();
 
-  // Sólo se muestran las entradas cuyo recurso el usuario puede `ver` en el país
-  // seleccionado (Req. 9.2, 9.3). Antes de la hidratación/selección de país la
-  // lista queda vacía, consistente con que los permisos aún no están disponibles.
+  // Sólo se muestran las entradas cuyo recurso el usuario puede `ver`
+  // (Req. 9.2, 9.3). Antes de la hidratación la lista queda vacía, consistente
+  // con que los permisos aún no están disponibles.
   const visibleItems = NAV_ITEMS.filter((item) =>
-    can(perms, item.resource, "ver", country),
+    can(perms, item.resource, "ver"),
   );
 
   // Módulos dinámicos del constructor (module-builder): se descubren vía
   // GET /modules (ya filtrado por permiso en el backend) y se condicionan
-  // además por canModule en el país seleccionado, para coherencia inmediata al
-  // cambiar de país. La seguridad real la aplica el backend.
+  // además por canModule, para coherencia inmediata tras recargar permisos. La
+  // seguridad real la aplica el backend.
   const { data: dynamicModules } = useVisibleModules();
   const visibleModules = (dynamicModules ?? []).filter((m) =>
-    canModule(modperms, m.slug, "ver", country),
+    canModule(modperms, m.slug, "ver"),
   );
   // Árbol de menú por ruta libre (menu_path). Las carpetas sin hojas visibles no
   // se emiten porque el árbol se arma solo con los módulos visibles (D-7).
@@ -342,7 +326,7 @@ export function AppSidebar() {
         {/* Acceso al constructor de módulos (CRUD de definiciones), visible si
             el usuario puede ver el recurso module-builder (slug reservado
             __defs__ en modperms). */}
-        {canModule(modperms, "__defs__", "ver", country) ? (
+        {canModule(modperms, "__defs__", "ver") ? (
           <div className="space-y-1">
             {collapsed ? null : (
               <h2 className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -377,7 +361,7 @@ export function AppSidebar() {
         {/* Acceso a las plantillas de conexión (CRUD), visible si el usuario
             puede ver el recurso connections (slug reservado __connections__ en
             modperms). Mismo guardado que la entrada "Módulos" (__defs__). */}
-        {canModule(modperms, "__connections__", "ver", country) ? (
+        {canModule(modperms, "__connections__", "ver") ? (
           <div className="space-y-1">
             {collapsed ? null : (
               <h2 className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">

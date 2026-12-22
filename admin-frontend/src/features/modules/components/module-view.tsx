@@ -26,7 +26,6 @@ import { FeedbackBanner } from "@/components/feedback-banner";
 import { toast } from "@/lib/use-toast";
 import { ScrollToTopButton } from "@/components/scroll-to-top-button";
 import { useScrollToTop } from "@/lib/use-scroll-to-top";
-import { getCountry, subscribeCountry } from "@/lib/country";
 import { canModule } from "@/lib/permissions";
 import { useModulePermissions } from "@/lib/use-permissions";
 import type { ListParams } from "@/types/api";
@@ -55,15 +54,6 @@ import { ConfirmActionDialog } from "@/features/modules/components/confirm-actio
 import { safeModuleErrorMessage } from "@/features/modules/lib/error-message";
 
 const DEFAULT_RECORDS_PER_PAGE = 25;
-
-/** Lee el país seleccionado de forma reactiva y SSR-safe. */
-function useSelectedCountry(): string {
-  return React.useSyncExternalStore(
-    subscribeCountry,
-    () => getCountry() ?? "",
-    () => "",
-  );
-}
 
 /**
  * Extrae TODAS las columnas declaradas del display_mapping, ordenadas, con sus
@@ -696,7 +686,6 @@ export interface ModuleViewProps {
 
 export function ModuleView({ slug }: ModuleViewProps) {
   const perms = useModulePermissions();
-  const country = useSelectedCountry();
   const { topRef, scrollToTop } = useScrollToTop();
 
   const [page, setPage] = React.useState(1);
@@ -1193,7 +1182,7 @@ export function ModuleView({ slug }: ModuleViewProps) {
         render: (row) => (
           <div className="flex justify-end gap-2">
             {rowActions
-              .filter((a) => canModule(perms, slug, a.permAction, country))
+              .filter((a) => canModule(perms, slug, a.permAction))
               .map((a) => (
                 <Button
                   key={a.actionKey}
@@ -1215,7 +1204,6 @@ export function ModuleView({ slug }: ModuleViewProps) {
     rowActions,
     perms,
     slug,
-    country,
     launchAction,
     multiTable,
     principalTable,
@@ -1454,7 +1442,7 @@ export function ModuleView({ slug }: ModuleViewProps) {
   }
 
   const visibleHeaderActions = headerActions.filter((a) =>
-    canModule(perms, slug, a.permAction, country),
+    canModule(perms, slug, a.permAction),
   );
 
   return (

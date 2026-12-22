@@ -19,8 +19,8 @@
  * - `useModuleAction(slug, actionKey)` → `POST /modules/:slug/actions/:actionKey`,
  *   una mutación que invalida el listado del módulo tras una escritura.
  *
- * Todas las llamadas pasan por `apiClient` (hereda `Authorization` y
- * `X-Country`), consistente con que el backend es el único ejecutor (Req. 13.1).
+ * Todas las llamadas pasan por `apiClient` (hereda `Authorization`),
+ * consistente con que el backend es el único ejecutor (Req. 13.1).
  */
 import * as React from "react";
 import {
@@ -99,7 +99,7 @@ interface ModuleOptionsData {
  * distintas) y lo incluye en el `queryKey`, de modo que cada acción tenga su
  * propia entrada de caché. Se deshabilita si falta slug/field/actionKey o si
  * `enabled === false` (p. ej. el formulario aún no abrió). Mismo patrón que
- * `useModuleList`: `apiClient` hereda `Authorization` y `X-Country`.
+ * `useModuleList`: `apiClient` hereda `Authorization`.
  */
 export function useModuleFieldOptions(
   slug: string,
@@ -128,7 +128,7 @@ export function useModuleFieldOptions(
  * desambigua por COLUMNA (no por acción): envía siempre `column=true` y, SOLO si
  * `sourceTable` es truthy, `sourceTable=<tabla>` para distinguir columnas
  * homónimas entre tablas. Se deshabilita si falta slug/field o si
- * `enabled === false`. `apiClient` hereda `Authorization` y `X-Country`.
+ * `enabled === false`. `apiClient` hereda `Authorization`.
  */
 export function useModuleColumnOptions(
   slug: string,

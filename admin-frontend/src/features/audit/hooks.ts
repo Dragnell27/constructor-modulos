@@ -10,8 +10,8 @@
  * directamente en lugar de reutilizar `fetchList` (que espera `pagination` en la
  * raíz del envoltorio).
  *
- * Cada entrada registra quién hizo qué sobre qué objeto, cuándo, en qué país y
- * con qué resultado (éxito o error), más el payload de entrada redaccionado. Los
+ * Cada entrada registra quién hizo qué sobre qué objeto, cuándo y con qué
+ * resultado (éxito o error), más el payload de entrada redaccionado. Los
  * filtros se traducen a los nombres de query del handler (`object_id`,
  * `resource`, `actor`, `action`, `from`, `to`) y la paginación a
  * `page`/`records_per_page`. Un listado sin resultados devuelve `items: []` sin
@@ -52,7 +52,6 @@ export interface AuditEntry {
   readonly resource: string;
   readonly action: string;
   readonly objectId?: string;
-  readonly country?: string;
   readonly outcome: AuditOutcome;
   readonly statusCode?: number;
   readonly errorCode?: string;

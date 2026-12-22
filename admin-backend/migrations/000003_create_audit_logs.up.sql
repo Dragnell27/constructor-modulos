@@ -1,5 +1,5 @@
 -- Feature: audit-log
--- Migration 000004 (up): bitácora de auditoría de las operaciones de escritura
+-- Migration 000003 (up): bitácora de auditoría de las operaciones de escritura
 -- del panel. Registra quién hizo qué, sobre qué objeto, cuándo, en qué país y
 -- con qué resultado, más un snapshot (redaccionado) del payload de entrada.
 
@@ -10,9 +10,8 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     actor_id    UUID,                       -- id del usuario del panel (nullable por robustez)
     actor_name  VARCHAR(100) NOT NULL,      -- username del actor
     resource    VARCHAR(32)  NOT NULL,      -- users/roles/audit/module-builder/connections/mod:<slug>
-    action      VARCHAR(32)  NOT NULL,      -- crear/editar/eliminar/cambiar/cancelar/reset-password
+    action      VARCHAR(32)  NOT NULL,      -- ver/crear/editar/eliminar/custom:<acción>
     object_id   VARCHAR(128),               -- id del objeto afectado (texto; puede ser vacío)
-    country     VARCHAR(8),                 -- país efectivo (X-Country), si aplica
     outcome     VARCHAR(16)  NOT NULL,      -- success | error
     status_code INT          NOT NULL,      -- código HTTP de la respuesta
     error_code  VARCHAR(64),                -- errorCode normalizado si outcome=error

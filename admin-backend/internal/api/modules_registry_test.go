@@ -18,10 +18,10 @@ import (
 // instancia atendió la petición.
 type plainExec struct{ tag string }
 
-func (e *plainExec) List(context.Context, modules.Definition, string, engine.ListQuery) ([]map[string]any, engine.Pagination, error) {
+func (e *plainExec) List(context.Context, modules.Definition, engine.ListQuery) ([]map[string]any, engine.Pagination, error) {
 	return []map[string]any{{"origen": e.tag}}, engine.Pagination{Page: 1, RecordsPerPage: 10, TotalPages: 1, TotalRecords: 1}, nil
 }
-func (e *plainExec) Exec(context.Context, modules.Definition, string, modules.Action, map[string]any) (any, string, error) {
+func (e *plainExec) Exec(context.Context, modules.Definition, modules.Action, map[string]any) (any, string, error) {
 	return map[string]any{"origen": e.tag}, "", nil
 }
 
@@ -31,7 +31,7 @@ type capableExec struct{ plainExec }
 func (e *capableExec) Options(context.Context, modules.Definition, modules.DynamicSource) ([]engine.Option, error) {
 	return []engine.Option{{ID: "1", Label: e.tag}}, nil
 }
-func (e *capableExec) ListFiltered(context.Context, modules.Definition, string, engine.ListQuery, modules.Action, map[string]any) ([]map[string]any, engine.Pagination, error) {
+func (e *capableExec) ListFiltered(context.Context, modules.Definition, engine.ListQuery, modules.Action, map[string]any) ([]map[string]any, engine.Pagination, error) {
 	return []map[string]any{{"filtrado": e.tag}}, engine.Pagination{Page: 1, RecordsPerPage: 10, TotalPages: 1, TotalRecords: 1}, nil
 }
 

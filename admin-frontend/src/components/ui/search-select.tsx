@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 export interface SearchSelectOption {
   readonly value: string;
   readonly label: string;
-  /** Texto secundario opcional (p. ej. monto/país del plan). */
+  /** Texto secundario opcional (p. ej. un dato complementario). */
   readonly hint?: string;
 }
 

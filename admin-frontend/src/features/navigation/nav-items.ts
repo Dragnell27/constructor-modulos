@@ -6,10 +6,10 @@
  * puede ver el usuario de la MISMA fuente y con la MISMA lógica de permisos
  * (Req. 9.2, 9.3). Por eso aquí vive:
  *   - la lista de recursos FIJOS del catálogo (users, roles, ...), cada uno
- *     condicionado a `can(perms, resource, "ver", country)`,
+ *     condicionado a `can(perms, resource, "ver")`,
  *   - las entradas RESERVADAS del constructor de módulos (`__defs__`) y de las
  *     plantillas de conexión (`__connections__`), condicionadas a
- *     `canModule(modperms, slug, "ver", country)`,
+ *     `canModule(modperms, slug, "ver")`,
  *   - y una función PURA `selectVisibleNavEntries(...)` que combina todo (más
  *     los módulos dinámicos descubiertos vía `GET /modules`) en la lista de
  *     accesos visibles, ordenada como la muestra el sidebar.
@@ -66,7 +66,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 
 /**
  * Entradas del menú para los recursos FIJOS, agrupadas por sección. Cada entrada
- * se oculta si el usuario no puede `ver` su recurso en el país seleccionado
+ * se oculta si el usuario no puede `ver` su recurso
  * (Req. 9.2, 9.3). Es la fuente única que consumen el sidebar y el HOME.
  */
 export const NAV_ITEMS: readonly NavItem[] = [
@@ -119,7 +119,7 @@ export interface ReservedNavEntry {
 /**
  * Entradas reservadas (Constructor de módulos y Conexiones), en el mismo orden
  * y con las mismas etiquetas/encabezados que usa el sidebar. El slug reservado
- * se evalúa contra `modperms` con `canModule(..., "ver", country)`.
+ * se evalúa contra `modperms` con `canModule(..., "ver")`.
  */
 export const RESERVED_NAV_ENTRIES: readonly ReservedNavEntry[] = [
   {
@@ -157,42 +157,39 @@ export interface NavEntry {
 }
 
 /**
- * Filtra los recursos FIJOS visibles para `(perms, country)`, preservando el
+ * Filtra los recursos FIJOS visibles para `(perms)`, preservando el
  * orden de `NAV_ITEMS` (operación antes que administración). Es la MISMA
- * condición que aplica el sidebar: `can(perms, resource, "ver", country)`.
+ * condición que aplica el sidebar: `can(perms, resource, "ver")`.
  */
 export function selectVisibleFixedItems(
   perms: EffectivePermissions,
-  country: string,
 ): readonly NavItem[] {
-  return NAV_ITEMS.filter((item) => can(perms, item.resource, "ver", country));
+  return NAV_ITEMS.filter((item) => can(perms, item.resource, "ver"));
 }
 
 /**
- * Filtra las entradas RESERVADAS visibles para `(modperms, country)`, con la
- * MISMA condición que el sidebar: `canModule(modperms, slug, "ver", country)`.
+ * Filtra las entradas RESERVADAS visibles para `(modperms)`, con la
+ * MISMA condición que el sidebar: `canModule(modperms, slug, "ver")`.
  */
 export function selectVisibleReservedEntries(
   modperms: ModulePermissions,
-  country: string,
 ): readonly ReservedNavEntry[] {
   return RESERVED_NAV_ENTRIES.filter((entry) =>
-    canModule(modperms, entry.slug, "ver", country),
+    canModule(modperms, entry.slug, "ver"),
   );
 }
 
 /**
- * Filtra los módulos DINÁMICOS visibles para `(modperms, country)`, con la MISMA
- * condición que el sidebar: `canModule(modperms, slug, "ver", country)`. Los
+ * Filtra los módulos DINÁMICOS visibles para `(modperms)`, con la MISMA
+ * condición que el sidebar: `canModule(modperms, slug, "ver")`. Los
  * módulos ya vienen pre-filtrados por el backend; esto añade la coherencia
- * inmediata al cambiar de país.
+ * inmediata tras recargar permisos.
  */
 export function selectVisibleDynamicModules(
   modules: ReadonlyArray<ModuleSummary>,
   modperms: ModulePermissions,
-  country: string,
 ): readonly ModuleSummary[] {
-  return modules.filter((m) => canModule(modperms, m.slug, "ver", country));
+  return modules.filter((m) => canModule(modperms, m.slug, "ver"));
 }
 
 /**
@@ -202,19 +199,18 @@ export function selectVisibleDynamicModules(
  * Conexiones, y por último los módulos dinámicos (ordenados por nombre, como el
  * árbol del sidebar).
  *
- * Función PURA: no usa hooks; recibe ya resueltos los permisos, el país y los
+ * Función PURA: no usa hooks; recibe ya resueltos los permisos y los
  * módulos visibles. Así el HOME deriva su contenido de la misma lógica que el
  * sidebar y ambos no pueden discrepar.
  */
 export function selectVisibleNavEntries(input: {
   readonly perms: EffectivePermissions;
   readonly modperms: ModulePermissions;
-  readonly country: string;
   readonly modules: ReadonlyArray<ModuleSummary>;
 }): readonly NavEntry[] {
-  const { perms, modperms, country, modules } = input;
+  const { perms, modperms, modules } = input;
 
-  const fixed: NavEntry[] = selectVisibleFixedItems(perms, country).map((item) => ({
+  const fixed: NavEntry[] = selectVisibleFixedItems(perms).map((item) => ({
     key: `fixed:${item.resource}`,
     href: item.href,
     label: item.label,
@@ -222,7 +218,7 @@ export function selectVisibleNavEntries(input: {
     icon: item.icon,
   }));
 
-  const reserved: NavEntry[] = selectVisibleReservedEntries(modperms, country).map(
+  const reserved: NavEntry[] = selectVisibleReservedEntries(modperms).map(
     (entry) => ({
       key: `reserved:${entry.slug}`,
       href: entry.href,
@@ -232,7 +228,7 @@ export function selectVisibleNavEntries(input: {
     }),
   );
 
-  const dynamic: NavEntry[] = selectVisibleDynamicModules(modules, modperms, country)
+  const dynamic: NavEntry[] = selectVisibleDynamicModules(modules, modperms)
     .slice()
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((m) => ({

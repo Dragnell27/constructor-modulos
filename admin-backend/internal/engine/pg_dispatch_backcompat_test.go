@@ -24,7 +24,7 @@ func TestExec_DispatchTransaction(t *testing.T) {
 		}
 		act := modules.Action{Kind: modules.ActionKindEdit, SQLOp: "UPDATE", InputFields: []modules.FieldSpec{{Name: "monto", Source: modules.FieldSourceInput}}}
 		input := map[string]any{"id": 7, "monto": 100}
-		_, _, err := e.Exec(ctx, def, "", act, input)
+		_, _, err := e.Exec(ctx, def, act, input)
 		if err != nil {
 			t.Fatalf("error inesperado: %v", err)
 		}
@@ -59,7 +59,7 @@ func TestExec_DispatchTransaction(t *testing.T) {
 		}
 		act := modules.Action{Kind: modules.ActionKindEdit, SQLOp: "UPDATE", InputFields: []modules.FieldSpec{{Name: "monto", SourceTable: "pagos", Source: modules.FieldSourceInput}}}
 		input := map[string]any{"pagos__id": 7, "monto": 100}
-		_, _, err := e.Exec(ctx, def, "", act, input)
+		_, _, err := e.Exec(ctx, def, act, input)
 		if err != nil {
 			t.Fatalf("error inesperado: %v", err)
 		}
@@ -102,7 +102,7 @@ func TestExec_N1InsertUniquenessWithoutTargetTable(t *testing.T) {
 	}
 	drv := &recordedDriver{}
 	e := newRecordedExecutor(drv)
-	_, _, err := e.Exec(ctx, def, "", act, map[string]any{"merchant_name": "ACME", "country_id": 1})
+	_, _, err := e.Exec(ctx, def, act, map[string]any{"merchant_name": "ACME", "country_id": 1})
 	if err != nil {
 		t.Fatalf("error inesperado: %v", err)
 	}
@@ -167,7 +167,7 @@ func TestBackcompat_N1(t *testing.T) {
 	t.Run("List N=1: SELECT sin JOIN ni alias", func(t *testing.T) {
 		drv := &recordedDriver{}
 		e := newRecordedExecutor(drv)
-		_, _, err := e.List(ctx, def, "", ListQuery{Page: 1, RecordsPerPage: 10})
+		_, _, err := e.List(ctx, def, ListQuery{Page: 1, RecordsPerPage: 10})
 		if err != nil {
 			t.Fatalf("error inesperado: %v", err)
 		}
@@ -189,7 +189,7 @@ func TestBackcompat_N1(t *testing.T) {
 		drv := &recordedDriver{}
 		e := newRecordedExecutor(drv)
 		act := modules.Action{Kind: modules.ActionKindDelete, SQLOp: "DELETE"}
-		_, _, err := e.Exec(ctx, def, "", act, map[string]any{"id": 9})
+		_, _, err := e.Exec(ctx, def, act, map[string]any{"id": 9})
 		if err != nil {
 			t.Fatalf("error inesperado: %v", err)
 		}

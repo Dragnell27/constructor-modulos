@@ -3,7 +3,7 @@
 // Pruebas de componente de `AppSidebar` (tarea 22, checkpoint admin-rbac).
 // El menú lateral pasó de ser por rol a ser por permisos (Req. 9.2, 9.3): cada
 // entrada sólo aparece si los Permisos_Efectivos incluyen la acción `ver` sobre
-// el recurso del módulo en el país seleccionado. Estas pruebas validan la
+// el recurso del módulo. Estas pruebas validan la
 // visibilidad por permisos, el distintivo "Solo lectura" para `viewer` y el
 // resaltado de la ruta activa (Req. 4.1, 4.2).
 
@@ -29,7 +29,7 @@ vi.mock("@/lib/use-role", () => ({
 }));
 
 const usePermissionsMock = vi.fn<() => EffectivePermissions>();
-const useModulePermissionsMock = vi.fn<() => ReadonlyArray<{ slug: string; action: string; country: string }>>();
+const useModulePermissionsMock = vi.fn<() => ReadonlyArray<{ slug: string; action: string }>>();
 
 vi.mock("@/lib/use-permissions", () => ({
   usePermissions: () => usePermissionsMock(),
@@ -50,13 +50,6 @@ import {
   SIDEBAR_COLLAPSE_KEY,
 } from "@/lib/sidebar-collapse";
 
-vi.mock("@/lib/country", () => ({
-  // País fijo en las pruebas: el componente lo lee vía useSyncExternalStore.
-  getCountry: () => "gt",
-  // Suscripción no-op que devuelve una función de desuscripción.
-  subscribeCountry: () => () => {},
-}));
-
 // Se importa DESPUÉS de declarar los mocks para que el componente los use.
 import { AppSidebar } from "@/components/app-sidebar";
 
@@ -68,12 +61,11 @@ const ALL_RESOURCES: readonly Resource[] = [
   "audit",
 ];
 
-/** Construye permisos que conceden `ver` sobre los recursos indicados en "gt". */
+/** Construye permisos que conceden `ver` sobre los recursos indicados. */
 function verPermsFor(resources: readonly Resource[]): EffectivePermissions {
   return resources.map((resource) => ({
     resource,
     action: "ver" as const,
-    country: "gt",
   }));
 }
 
@@ -176,7 +168,7 @@ describe("AppSidebar — distintivo de rol", () => {
 describe("AppSidebar — entrada Conexiones (connection-templates)", () => {
   it("muestra 'Conexiones' solo con canModule(__connections__, ver)", () => {
     useModulePermissionsMock.mockReturnValue([
-      { slug: "__connections__", action: "ver", country: "gt" },
+      { slug: "__connections__", action: "ver" },
     ]);
     render(<AppSidebar />);
     const nav = recursosNav();
@@ -200,8 +192,8 @@ describe("AppSidebar — módulos agrupados por menu_path (carpetas contraíbles
     window.localStorage.clear();
     __resetFoldersCacheForTests();
     useModulePermissionsMock.mockReturnValue([
-      { slug: "ventas-gt", action: "ver", country: "gt" },
-      { slug: "ventas-sv", action: "ver", country: "gt" },
+      { slug: "ventas-gt", action: "ver" },
+      { slug: "ventas-sv", action: "ver" },
     ]);
     useVisibleModulesMock.mockReturnValue({
       data: [
@@ -239,7 +231,7 @@ describe("AppSidebar — módulos agrupados por menu_path (carpetas contraíbles
     );
     const ventas = within(nav).getByRole("button", { name: "Ventas" });
     expect(ventas).toHaveAttribute("aria-expanded", "false");
-    // Expandir Ventas → aparecen las subcarpetas de país (GT/SV), aún contraídas.
+    // Expandir Ventas → aparecen las subcarpetas GT/SV, aún contraídas.
     fireEvent.click(ventas);
     const gt = within(nav).getByRole("button", { name: "GT" });
     expect(gt).toHaveAttribute("aria-expanded", "false");
@@ -285,7 +277,7 @@ describe("AppSidebar — menú contraído (riel solo con iconos)", () => {
     window.localStorage.setItem(SIDEBAR_COLLAPSE_KEY, JSON.stringify(true));
     __resetCollapseCacheForTests();
     useModulePermissionsMock.mockReturnValue([
-      { slug: "ventas-gt", action: "ver", country: "gt" },
+      { slug: "ventas-gt", action: "ver" },
     ]);
     useVisibleModulesMock.mockReturnValue({
       data: [{ slug: "ventas-gt", name: "Ventas GT", menuPath: "Empresa/Ventas/GT" }],

@@ -11,11 +11,6 @@ import (
 	"strings"
 )
 
-// defaultCountries es la lista de países que se usa si COUNTRIES no está
-// definida. Los países delimitan el alcance de permisos y de los módulos
-// multi-país (cada país puede tener su propia conexión de datos).
-const defaultCountries = "co"
-
 // Config agrupa toda la configuración del admin-backend.
 type Config struct {
 	// Servidor HTTP
@@ -51,17 +46,11 @@ type Config struct {
 	SeedAdminUsername string
 	SeedAdminPassword string
 	SeedAdminRole     string
-
-	// Países habilitados (códigos en minúsculas, p. ej. co, mx, pe) y país por
-	// defecto de cada petición. Se configuran con COUNTRIES y DEFAULT_COUNTRY.
-	Countries      []string
-	DefaultCountry string
 }
 
 // Load lee la configuración desde variables de entorno, aplica valores por
 // defecto no sensibles y valida las invariantes de arranque. Devuelve un error
-// si DEFAULT_COUNTRY no pertenece a COUNTRIES o si alguna variable con formato
-// inválido impide un arranque seguro.
+// si alguna variable con formato inválido impide un arranque seguro.
 func Load() (*Config, error) {
 	// En desarrollo local el binario puede leer un archivo .env del
 	// admin-backend para no tener que exportar las variables a mano. Las
@@ -86,12 +75,6 @@ func Load() (*Config, error) {
 		SeedAdminUsername: getEnvDefault("SEED_ADMIN_USERNAME", "admin"),
 		SeedAdminPassword: os.Getenv("SEED_ADMIN_PASSWORD"),
 		SeedAdminRole:     getEnvDefault("SEED_ADMIN_ROLE", "admin"),
-
-		Countries: parseCountries(getEnvDefault("COUNTRIES", defaultCountries)),
-	}
-	cfg.DefaultCountry = strings.ToLower(strings.TrimSpace(os.Getenv("DEFAULT_COUNTRY")))
-	if cfg.DefaultCountry == "" && len(cfg.Countries) > 0 {
-		cfg.DefaultCountry = cfg.Countries[0]
 	}
 
 	// Clave de cifrado de module-builder (opcional). Si está presente, debe ser
@@ -124,12 +107,6 @@ func Load() (*Config, error) {
 
 // validate comprueba las invariantes de arranque.
 func (c *Config) validate() error {
-	if len(c.Countries) == 0 {
-		return fmt.Errorf("COUNTRIES debe contener al menos un código de país")
-	}
-	if !c.isConfiguredCountry(c.DefaultCountry) {
-		return fmt.Errorf("DEFAULT_COUNTRY %q debe ser uno de %v", c.DefaultCountry, c.Countries)
-	}
 	if c.BcryptCost <= 0 {
 		return fmt.Errorf("BCRYPT_COST debe ser un entero positivo, se obtuvo %d", c.BcryptCost)
 	}
@@ -137,43 +114,6 @@ func (c *Config) validate() error {
 		return fmt.Errorf("ADMIN_JWT_EXPIRES_MINUTES debe ser un entero positivo, se obtuvo %d", c.AdminJWTExpiresMinutes)
 	}
 	return nil
-}
-
-// ConfiguredCountries devuelve la lista de países habilitados, en el orden de
-// COUNTRIES. Es la que el frontend usa para poblar el selector de país.
-func (c *Config) ConfiguredCountries() []string {
-	out := make([]string, len(c.Countries))
-	copy(out, c.Countries)
-	return out
-}
-
-// isConfiguredCountry indica si el país pertenece a la lista habilitada.
-func (c *Config) isConfiguredCountry(country string) bool {
-	for _, cc := range c.Countries {
-		if cc == country {
-			return true
-		}
-	}
-	return false
-}
-
-// parseCountries convierte "co, MX,pe" en ["co","mx","pe"], sin vacíos ni
-// duplicados.
-func parseCountries(raw string) []string {
-	seen := map[string]struct{}{}
-	out := []string{}
-	for _, part := range strings.Split(raw, ",") {
-		cc := strings.ToLower(strings.TrimSpace(part))
-		if cc == "" {
-			continue
-		}
-		if _, ok := seen[cc]; ok {
-			continue
-		}
-		seen[cc] = struct{}{}
-		out = append(out, cc)
-	}
-	return out
 }
 
 // getEnvDefault devuelve el valor de la variable o el valor por defecto si está

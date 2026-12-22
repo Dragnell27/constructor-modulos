@@ -1,5 +1,5 @@
 -- Feature: connection-templates
--- Migration 000008 (up): plantillas de conexión reutilizables y la referencia
+-- Migration 000007 (up): plantillas de conexión reutilizables y la referencia
 -- del módulo a su plantilla. Una plantilla define campos (host/puerto/usuario/
 -- password/nombreBD…) marcados FIJO (valor cifrado en la plantilla) o VARIABLE
 -- (lo aporta cada módulo). El DSN efectivo se ensambla EN MEMORIA al ejecutar.

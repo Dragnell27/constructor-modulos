@@ -21,7 +21,6 @@ function def(): ModuleDefinitionInput {
     slug: "demo",
     name: "Demo",
     sourceType: "postgres",
-    countryScope: "none",
     menuPath: "",
     fetchMapping: { table: "t" },
     displayMapping: {

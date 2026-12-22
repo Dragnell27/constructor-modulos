@@ -42,7 +42,7 @@ var sessionSigningMethod = jwt.SigningMethodHS256
 //
 // El claim `sub` (subject) transporta el id del usuario; `username` es un claim
 // privado que la UI y los middlewares consumen; `perms` transporta los permisos
-// efectivos compactos para la autorización por recurso/acción/país; `role` se
+// efectivos compactos para la autorización por recurso/acción; `role` se
 // conserva como claim legacy opcional durante la convivencia (Req. 1.6, 2.2,
 // 7.2, 7.3, 7.4).
 type SessionClaims struct {

@@ -1,5 +1,5 @@
 -- Feature: module-builder (multi-table create)
--- Migration 000009 (up): config extendida por acción en JSONB. Persiste la
+-- Migration 000008 (up): config extendida por acción en JSONB. Persiste la
 -- configuración de la acción que el modelo GORM plano no mapeaba: targetTable
 -- (tabla objetivo del INSERT multi-tabla), uniqueness (columnas + mensaje) y
 -- deleteTopTable (tope del borrado multi-tabla). Filas antiguas obtienen '{}'

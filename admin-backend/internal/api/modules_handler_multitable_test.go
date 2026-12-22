@@ -51,10 +51,10 @@ func TestWriteDefError_MultiTableValidation(t *testing.T) {
 // que el pre-check o el 23505 detectaron un duplicado).
 type uniquenessExec struct{}
 
-func (uniquenessExec) List(ctx context.Context, def modules.Definition, country string, q engine.ListQuery) ([]map[string]any, engine.Pagination, error) {
+func (uniquenessExec) List(ctx context.Context, def modules.Definition, q engine.ListQuery) ([]map[string]any, engine.Pagination, error) {
 	return nil, engine.Pagination{}, nil
 }
-func (uniquenessExec) Exec(ctx context.Context, def modules.Definition, country string, act modules.Action, input map[string]any) (any, string, error) {
+func (uniquenessExec) Exec(ctx context.Context, def modules.Definition, act modules.Action, input map[string]any) (any, string, error) {
 	return nil, "", fmt.Errorf("%w: contexto interno", engine.ErrUniqueness)
 }
 

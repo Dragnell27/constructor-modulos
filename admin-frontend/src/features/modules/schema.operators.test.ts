@@ -19,7 +19,6 @@ function baseDef(over: Partial<ModuleDefinitionInput> = {}): ModuleDefinitionInp
     slug: "demo",
     name: "Demo",
     sourceType: "postgres",
-    countryScope: "none",
     fetchMapping: { table: "pagos" },
     displayMapping: { columns: [] },
     listParams: {},

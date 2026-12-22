@@ -9,9 +9,6 @@
 /** Tipo de origen de datos del módulo. */
 export type SourceType = "postgres" | "dynamodb";
 
-/** Ámbito de país del módulo. */
-export type CountryScope = "none" | "multi";
-
 /** Tipo de acción. */
 export type ActionKind =
   | "list"
@@ -75,7 +72,7 @@ export interface DynamicSource {
  *     columna `id`). Aplica a acciones de fila (editar/eliminar/custom por fila).
  *   - "constant": valor literal fijo (`constValue`) definido al crear el módulo;
  *     SIEMPRE se envía, no se captura ni se valida contra el input (p. ej. un
- *     header `country: gt`). El backend lo resuelve desde `constValue`.
+ *     campo `estado: activo`). El backend lo resuelve desde `constValue`.
  *   - "select": lista ESTÁTICA de opciones etiqueta/valor (`options`) definida
  *     en el builder; el usuario elige una en tiempo de ejecución. Puede tener
  *     una opción preseleccionada (`defaultValue`, el `value` por defecto).
@@ -388,7 +385,6 @@ export interface ModuleDefinition {
   slug: string;
   name: string;
   sourceType: SourceType;
-  countryScope: CountryScope;
   fetchMapping: Record<string, unknown>;
   displayMapping: Record<string, unknown>;
   listParams: Record<string, unknown>;

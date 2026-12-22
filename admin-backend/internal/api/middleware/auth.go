@@ -42,7 +42,7 @@ const (
 	// deja los permisos efectivos (auth.EffectivePermissions) decodificados del
 	// claim `perms`. El middleware de autorización por permiso
 	// (RequirePermission, tarea 11.1) los recupera mediante CurrentPermissions
-	// para decidir, junto con el país efectivo, si la terna solicitada está
+	// para decidir si la dupla solicitada está
 	// autorizada (Req. 8.2, 8.3).
 	contextKeyPermissions = "auth.permissions"
 
@@ -95,7 +95,7 @@ func SessionAuth(secret string) gin.HandlerFunc {
 		c.Set(contextKeySessionClaims, claims)
 		// Decodificar los permisos efectivos del claim compacto `perms` y
 		// dejarlos en el contexto para que RequirePermission (tarea 11.1)
-		// autorice por recurso/acción/país sin volver a parsear el token
+		// autorice por recurso/acción sin volver a parsear el token
 		// (Req. 8.2, 8.3).
 		c.Set(contextKeyPermissions, claims.EffectivePermissions())
 		// Permisos de módulos dinámicos (module-builder) del claim `modperms`,

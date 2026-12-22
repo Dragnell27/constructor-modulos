@@ -33,10 +33,10 @@ func (r deriveRepo) Delete(ctx context.Context, slug string) error { return nil 
 // deriveExec es un Executor cuyo Exec devuelve engine.ErrDeriveRelation.
 type deriveExec struct{}
 
-func (deriveExec) List(ctx context.Context, def modules.Definition, country string, q engine.ListQuery) ([]map[string]any, engine.Pagination, error) {
+func (deriveExec) List(ctx context.Context, def modules.Definition, q engine.ListQuery) ([]map[string]any, engine.Pagination, error) {
 	return nil, engine.Pagination{}, nil
 }
-func (deriveExec) Exec(ctx context.Context, def modules.Definition, country string, act modules.Action, input map[string]any) (any, string, error) {
+func (deriveExec) Exec(ctx context.Context, def modules.Definition, act modules.Action, input map[string]any) (any, string, error) {
 	return nil, "", engine.ErrDeriveRelation
 }
 

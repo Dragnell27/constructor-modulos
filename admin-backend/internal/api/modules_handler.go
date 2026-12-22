@@ -194,7 +194,7 @@ func (h *ModulesHandler) writeDefError(c *gin.Context, err error) {
 // --- Descubrimiento ---------------------------------------------------------
 
 // ListVisible maneja GET /modules: devuelve los módulos para los que el usuario
-// tiene permiso `ver` en el país efectivo, sin credenciales, para el sidebar
+// tiene permiso `ver`, sin credenciales, para el sidebar
 // (Req. 11.3).
 func (h *ModulesHandler) ListVisible(c *gin.Context) {
 	defs, err := h.repo.List(c.Request.Context())
@@ -203,11 +203,10 @@ func (h *ModulesHandler) ListVisible(c *gin.Context) {
 		return
 	}
 	modperms, _ := middleware.CurrentModulePermissions(c)
-	country, _ := CountryFromContext(c)
 
 	visible := make([]moduleSummary, 0, len(defs))
 	for _, d := range defs {
-		if auth.HasModulePermission(modperms, d.Slug, auth.ActionVer, country) {
+		if auth.HasModulePermission(modperms, d.Slug, auth.ActionVer) {
 			visible = append(visible, moduleSummary{Slug: d.Slug, Name: d.Name, MenuPath: d.MenuPath})
 		}
 	}
@@ -241,9 +240,8 @@ func (h *ModulesHandler) List(c *gin.Context) {
 		return
 	}
 
-	country, _ := CountryFromContext(c)
 	q := parseListQuery(c)
-	rows, page, err := exec.List(c.Request.Context(), *def, country, q)
+	rows, page, err := exec.List(c.Request.Context(), *def, q)
 	if err != nil {
 		if writeSourceError(c, err) {
 			return
@@ -489,8 +487,7 @@ func (h *ModulesHandler) ExecAction(c *gin.Context) {
 		return
 	}
 
-	country, _ := CountryFromContext(c)
-	result, objectID, err := exec.Exec(c.Request.Context(), *def, country, act, input)
+	result, objectID, err := exec.Exec(c.Request.Context(), *def, act, input)
 	if err != nil {
 		if writeSourceError(c, err) {
 			return
@@ -582,8 +579,7 @@ func (h *ModulesHandler) ExecActionList(c *gin.Context) {
 		return
 	}
 
-	country, _ := CountryFromContext(c)
-	rows, page, err := lister.ListFiltered(c.Request.Context(), *def, country, q, act, input)
+	rows, page, err := lister.ListFiltered(c.Request.Context(), *def, q, act, input)
 	if err != nil {
 		if writeSourceError(c, err) {
 			return

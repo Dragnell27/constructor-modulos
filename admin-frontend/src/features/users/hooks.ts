@@ -54,7 +54,6 @@ export interface AdminUser {
   readonly username: string;
   readonly isActive: boolean;
   readonly roles: ReadonlyArray<UserRoleRef>;
-  readonly countries: ReadonlyArray<string>;
 }
 
 /**
@@ -64,7 +63,6 @@ export interface AdminUser {
 export interface UserCreateInput {
   readonly username: string;
   readonly roleIds: ReadonlyArray<string>;
-  readonly countries: ReadonlyArray<string>;
 }
 
 /**
@@ -74,7 +72,6 @@ export interface UserCreateInput {
 export interface UserEditInput {
   readonly id: string;
   readonly roleIds: ReadonlyArray<string>;
-  readonly countries: ReadonlyArray<string>;
   readonly isActive: boolean;
 }
 

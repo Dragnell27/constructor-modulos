@@ -2,7 +2,7 @@
 
 /**
  * Barra superior del panel protegido (Req. 2.4, 4.3, 5.1).
- * (RBAC: muestra los nombres de rol asignados y el selector de país.)
+ * (RBAC: muestra los nombres de rol asignados.)
  *
  * Presenta la identidad del usuario autenticado (username y rol, derivados de
  * los claims del JWT de sesión vía `getSessionUser()`) y el control de cierre
@@ -15,15 +15,12 @@
  * `storage` para reflejar login/logout en otras pestañas.
  */
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { usePathname } from "next/navigation";
 import { PanelLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/logout-button";
-import { CountrySelector } from "@/components/country-selector";
 import { RefreshButton } from "@/components/refresh-button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { showsCountrySelector } from "@/lib/country-routes";
 import { usePageTitleValue } from "@/lib/page-chrome";
 import {
   getCollapsed,
@@ -88,9 +85,6 @@ export function AppHeader() {
   // `usePageTitle(...)` y aquí se pinta como el ÚNICO <h1> de la vista.
   const pageTitle = usePageTitleValue();
 
-  // El selector de país solo aplica a las vistas por país. La ruta decide.
-  const pathname = usePathname();
-  const showCountry = showsCountrySelector(pathname);
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-card px-6">
@@ -115,9 +109,6 @@ export function AppHeader() {
       </div>
 
       <div className="flex items-center gap-4">
-        {/* Selector de país: solo en las vistas por país. */}
-        {showCountry ? <CountrySelector /> : null}
-
         <RefreshButton />
 
         <ThemeToggle />

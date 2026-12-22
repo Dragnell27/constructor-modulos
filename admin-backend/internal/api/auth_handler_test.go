@@ -359,7 +359,7 @@ func TestRefreshPermissions_Success_ReturnsTokenAndPermissions(t *testing.T) {
 	repo.byUsername[user.Username] = user
 
 	rolesRepo := newFakeRolesRepo()
-	rolesRepo.setPerms(user.ID, testAllPermissions("gt"))
+	rolesRepo.setPerms(user.ID, testAllPermissions())
 
 	h := NewAuthHandler(repo, rolesRepo, authTestSecret, authTestExpiresMinutes)
 	router := refreshTestRouter(h, refreshClaimsFor(user.ID))

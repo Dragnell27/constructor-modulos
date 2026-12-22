@@ -36,7 +36,7 @@ type SeedRoleResult struct {
 	RoleCreated bool
 	// RoleID es el id del rol de administración total (recién creado o existente).
 	RoleID string
-	// PermissionCount es el número de ternas (recurso × acción × país) que
+	// PermissionCount es el número de duplas (recurso × acción) que
 	// contiene el conjunto generado para el rol.
 	PermissionCount int
 }
@@ -100,12 +100,10 @@ func SeedAdmin(ctx context.Context, repo users.Repository, username, password, r
 	return SeedResult{Created: true, Username: username}, nil
 }
 
-// buildAdminPermissions genera, de forma determinista, TODAS las ternas de
-// permiso del rol de administración total: para cada país configurado, para
-// cada recurso del catálogo (auth.AllResources) y para cada acción válida de
-// ese recurso (auth.ActionsForResource), una terna Recurso × Acción × País
-// (Req. 12.2, 2.2). Al basarse en el catálogo Go y en configuredCountries,
-// cualquier país configurado queda cubierto sin cambios de código.
+// buildAdminPermissions genera, de forma determinista, TODAS las duplas de
+// permiso del rol de administración total: para cada recurso del catálogo
+// (auth.AllResources) y para cada acción válida de ese recurso
+// (auth.ActionsForResource), una dupla Recurso × Acción (Req. 12.2, 2.2).
 func buildAdminPermissions() []auth.Permission {
 	resources := auth.AllResources()
 	perms := make([]auth.Permission, 0, len(resources)*4)
@@ -121,7 +119,7 @@ func buildAdminPermissions() []auth.Permission {
 }
 
 // SeedAdminRole crea de forma idempotente el rol "Administrador total" con
-// todas las ternas (recurso × acción válida × país configurado) y lo asigna al
+// todas las duplas (recurso × acción válida) y lo asigna al
 // usuario administrador sembrado (Req. 12.2, 12.3).
 //
 // Idempotencia: si ya existe un rol con el nombre "Administrador total" no se
@@ -132,7 +130,7 @@ func buildAdminPermissions() []auth.Permission {
 //
 // Se factoriza fuera de main para poder probarla con repositorios en memoria
 // (ver tarea 10.2 opcional).
-func SeedAdminRole(ctx context.Context, rolesRepo roles.Repository, usersRepo users.Repository, adminUsername string, configuredCountries []string) (SeedRoleResult, error) {
+func SeedAdminRole(ctx context.Context, rolesRepo roles.Repository, usersRepo users.Repository, adminUsername string) (SeedRoleResult, error) {
 	adminUsername = strings.TrimSpace(adminUsername)
 	if adminUsername == "" {
 		return SeedRoleResult{}, errors.New("seed: el username del administrador no puede estar vacío")
@@ -140,7 +138,7 @@ func SeedAdminRole(ctx context.Context, rolesRepo roles.Repository, usersRepo us
 
 	perms := buildAdminPermissions()
 
-	// Localiza el rol existente o créalo con todas las ternas (idempotencia).
+	// Localiza el rol existente o créalo con todas las duplas (idempotencia).
 	var roleID string
 	roleCreated := false
 	existing, err := rolesRepo.FindByName(ctx, adminRoleName)
@@ -176,11 +174,6 @@ func SeedAdminRole(ctx context.Context, rolesRepo roles.Repository, usersRepo us
 	}
 	if err := usersRepo.SetRoles(ctx, adminUser.ID, []string{roleID}); err != nil {
 		return SeedRoleResult{}, fmt.Errorf("seed: no se pudo asignar el rol %q al usuario %q: %w", adminRoleName, adminUsername, err)
-	}
-
-	// El admin opera en TODOS los países configurados (scope de usuario).
-	if err := usersRepo.SetCountries(ctx, adminUser.ID, configuredCountries); err != nil {
-		return SeedRoleResult{}, fmt.Errorf("seed: no se pudieron asignar los países al usuario %q: %w", adminUsername, err)
 	}
 
 	return SeedRoleResult{
@@ -229,15 +222,13 @@ func main() {
 	}
 
 	// Tras garantizar el usuario admin, sembrar (idempotente) el rol
-	// "Administrador total" con todas las ternas de los países configurados y
-	// asignárselo (Req. 12.2, 12.3).
+	// "Administrador total" con todos los permisos y asignárselo (Req. 12.2, 12.3).
 	rolesRepo := roles.NewRepository(gormDB)
 	roleResult, err := SeedAdminRole(
 		context.Background(),
 		rolesRepo,
 		repo,
 		result.Username,
-		cfg.ConfiguredCountries(),
 	)
 	if err != nil {
 		log.Fatalf("seed: %v", err)

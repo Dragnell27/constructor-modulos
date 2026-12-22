@@ -7,8 +7,8 @@
  *   roles asignados. Cubre los estados de carga, vacío y error con mensajes y
  *   marcado accesible (Req. 16.3, 16.4, 16.5).
  * - Presenta un botón "Crear" (enlaza a `/users/new`), visible SOLO si el
- *   usuario tiene el permiso `users:crear` sobre el país seleccionado
- *   (`can(perms, "users", "crear", country)`). La seguridad real la aplica el
+ *   usuario tiene el permiso `users:crear`
+ *   (`can(perms, "users", "crear")`). La seguridad real la aplica el
  *   backend; esto es visibilidad de UI (Req. 3.4, 16.6).
  * - La edición enlaza a `/users/edit?id=...`.
  * - Tras crear/editar/resetear con éxito, las páginas de formulario redirigen
@@ -33,17 +33,7 @@ import { FeedbackBanner } from "@/components/feedback-banner";
 import { useUsers, type AdminUser } from "@/features/users/hooks";
 import { usePermissions } from "@/lib/use-permissions";
 import { can } from "@/lib/permissions";
-import { getCountry, subscribeCountry } from "@/lib/country";
 import { usePageTitle } from "@/lib/page-chrome";
-
-/** Lee el país seleccionado de forma reactiva y SSR-safe (igual que el selector). */
-function useSelectedCountry(): string | null {
-  return React.useSyncExternalStore(
-    subscribeCountry,
-    () => getCountry(),
-    () => null,
-  );
-}
 
 /** Banner de éxito tras crear/editar/resetear, leído de la query string. */
 function UsersSuccessBanner() {
@@ -80,8 +70,7 @@ function rolesLabel(user: AdminUser): string {
 export default function UsersPage() {
   usePageTitle("Usuarios");
   const perms = usePermissions();
-  const country = useSelectedCountry() ?? "";
-  const canCreate = can(perms, "users", "crear", country);
+  const canCreate = can(perms, "users", "crear");
 
   const { data: users, isLoading, isError, error } = useUsers();
 

@@ -1,5 +1,5 @@
--- Migration 000007 (down): recrea las columnas API eliminadas con sus tipos
--- originales de la migración 000005 (reversible a nivel de ESQUEMA). Los DATOS
+-- Migration 000006 (down): recrea las columnas API eliminadas con sus tipos
+-- originales de la migración 000004 (reversible a nivel de ESQUEMA). Los DATOS
 -- previos de estas columnas NO se restauran: la reversión solo devuelve la
 -- forma de la tabla, no su contenido histórico (aceptable para esta migración).
 

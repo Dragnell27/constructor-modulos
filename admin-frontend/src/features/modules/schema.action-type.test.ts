@@ -282,7 +282,6 @@ describe("fromDefinition (retrocompat, borde 4)", () => {
       slug: "demo",
       name: "Demo",
       sourceType: "postgres",
-      countryScope: "none",
       fetchMapping: { table: "cuentas" },
       displayMapping: { columns: [] },
       listParams: {},

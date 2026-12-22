@@ -43,9 +43,6 @@ export const userCreateSchema = z.object({
   roleIds: z
     .array(z.string().min(1, "El id del rol es requerido"))
     .min(1, "Debe asignar al menos un rol al usuario"),
-  countries: z
-    .array(z.string().min(1, "El país es requerido"))
-    .min(1, "Debe asignar al menos un país al usuario"),
 });
 
 /**
@@ -64,9 +61,6 @@ export const userEditSchema = z.object({
   roleIds: z
     .array(z.string().min(1, "El id del rol es requerido"))
     .min(1, "Debe asignar al menos un rol al usuario"),
-  countries: z
-    .array(z.string().min(1, "El país es requerido"))
-    .min(1, "Debe asignar al menos un país al usuario"),
   isActive: z.boolean(),
 });
 

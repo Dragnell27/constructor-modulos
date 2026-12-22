@@ -4,38 +4,27 @@
  * Vista de la bitácora de auditoría (audit-log, tarea 10).
  *
  * Muestra el historial de operaciones de escritura del panel (quién hizo qué,
- * sobre qué objeto, cuándo, en qué país y con qué resultado), con filtros por id
+ * sobre qué objeto, cuándo y con qué resultado), con filtros por id
  * de objeto (principal), recurso, usuario y rango de fechas, más el detalle del
  * payload registrado.
  *
  * Visibilidad de UI: la vista solo se muestra a usuarios con el permiso
- * `audit:ver` en el país seleccionado; en caso contrario se presenta un aviso de
+ * `audit:ver`; en caso contrario se presenta un aviso de
  * acceso restringido. La autorización REAL la aplica el backend
  * (`RequirePermission(audit, ver)` sobre `GET /audit-logs`); esto es solo UI.
  */
 import * as React from "react";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { getCountry, subscribeCountry } from "@/lib/country";
 import { can } from "@/lib/permissions";
 import { usePermissions } from "@/lib/use-permissions";
 import { usePageTitle } from "@/lib/page-chrome";
 import { AuditTable } from "@/features/audit/components/audit-table";
 
-/** Lee el país seleccionado de forma reactiva y SSR-safe (igual que el selector). */
-function useSelectedCountry(): string | null {
-  return React.useSyncExternalStore(
-    subscribeCountry,
-    () => getCountry(),
-    () => null,
-  );
-}
-
 export default function AuditPage() {
   usePageTitle("Auditoría");
   const perms = usePermissions();
-  const country = useSelectedCountry() ?? "";
-  const canVer = can(perms, "audit", "ver", country);
+  const canVer = can(perms, "audit", "ver");
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
@@ -50,8 +39,7 @@ export default function AuditPage() {
         <Card>
           <CardContent className="pt-6">
             <p className="text-sm text-muted-foreground">
-              No tienes permiso para consultar la bitácora de auditoría en el
-              país seleccionado.
+              No tienes permiso para consultar la bitácora de auditoría.
             </p>
           </CardContent>
         </Card>

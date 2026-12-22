@@ -6,7 +6,7 @@
  * EXPANDIDO (con etiquetas), reclamando ancho para el contenido en todo el
  * panel.
  *
- * Sigue el mismo patrón SSR-safe que `lib/sidebar-folders.ts` y `lib/country.ts`:
+ * Sigue el mismo patrón SSR-safe que `lib/sidebar-folders.ts`:
  * lectura y escritura directa de `localStorage` con guardas `isBrowser()`, un
  * bus de suscriptores in-tab para `useSyncExternalStore`, el evento `storage`
  * para sincronizar entre pestañas, y degradación silenciosa a "expandido"

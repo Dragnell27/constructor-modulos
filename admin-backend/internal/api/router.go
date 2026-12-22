@@ -8,8 +8,7 @@
 // middleware.RequirePermission(recurso, acción) según el "Mapa ruta →
 // (recurso, acción)" del design, sustituyendo al antiguo middleware de rol
 // RequireAdmin. Las lecturas (GET de recurso) exigen el permiso `ver` del
-// recurso en el país efectivo; las escrituras (POST/PUT/DELETE, cambiar y
-// cancelar) exigen su acción correspondiente (Req. 8.1, 8.5, 8.7, 15.1, 15.2,
+// recurso; las escrituras (POST/PUT/DELETE) exigen su acción correspondiente (Req. 8.1, 8.5, 8.7, 15.1, 15.2,
 // 15.3). GET /auth/me queda bajo sesión (no requiere permiso).
 //
 // El router no construye las dependencias (handlers, secreto, origen CORS): las
@@ -39,16 +38,7 @@ type RouterDeps struct {
 	// el backend habilita CORS (design.md "Security" → CORS).
 	CORSAllowedOrigin string
 
-	// DefaultCountry es el país por defecto (DEFAULT_COUNTRY) usado cuando una
-	// petición no envía la cabecera X-Country.
-	DefaultCountry string
-	// ConfiguredCountries es la lista de países habilitados (COUNTRIES); el
-	// middleware de país valida contra ella los valores de X-Country y el
-	// selector del front se puebla con esta lista.
-	ConfiguredCountries []string
-
 	Auth      *AuthHandler
-	Meta      *MetaHandler
 	Users     *UsersHandler
 	Roles     *RolesHandler
 	AuditLogs *AuditHandler
@@ -98,15 +88,10 @@ func NewRouter(deps RouterDeps) *gin.Engine {
 
 	// Grupo protegido: toda ruta aquí exige un JWT de sesión válido (401 si
 	// falta o es inválido, lo que dispara el logout en el front, Req. 2.5).
-	// Además, el middleware de país resuelve el país efectivo de cada petición
-	// (cabecera X-Country o el país por defecto) y lo deja en el contexto para
-	// los handlers de recurso; un X-Country no soportado produce 400.
 	authenticated := engine.Group("/")
 	authenticated.Use(middleware.SessionAuth(deps.SessionSecret))
-	authenticated.Use(CountryResolver(deps.DefaultCountry, deps.ConfiguredCountries))
 
 	registerAuthRoutes(authenticated, deps.Auth)
-	registerMetaRoutes(authenticated, deps.Meta)
 	registerUserRoutes(authenticated, deps.Users, deps.Audit)
 	registerRoleRoutes(authenticated, deps.Roles, deps.Audit)
 	registerAuditRoutes(authenticated, deps.AuditLogs)
@@ -219,25 +204,11 @@ func registerAuthRoutes(rg *gin.RouterGroup, h *AuthHandler) {
 	rg.POST("/auth/refresh-permissions", h.RefreshPermissions)
 }
 
-// registerMetaRoutes registra GET /meta/countries: devuelve los países
-// habilitados y el país activo por defecto, para que el
-// front pueble el selector de país. Solo requiere sesión (no es un recurso
-// administrable).
-func registerMetaRoutes(rg *gin.RouterGroup, h *MetaHandler) {
-	if h == nil {
-		return
-	}
-	// /meta/countries queda accesible para cualquier usuario autenticado: solo
-	// devuelve la lista de países configurados que la UI necesita para el
-	// selector de país. No es un recurso de negocio administrable.
-	rg.GET("/meta/countries", h.Countries)
-}
-
 // registerUserRoutes registra las rutas de administración RBAC de usuarios. Las
 // lecturas (GET /users y GET /users/:id) exigen (users, ver); las escrituras
 // exigen (users, crear) para POST /users y (users, editar) para PUT /users y
 // POST /users/reset-password (restablecer contraseña es una edición del
-// usuario), todo en el país efectivo (Req. 8.1, 8.5, 8.7, 10.1, 10.3). Tolera
+// usuario) (Req. 8.1, 8.5, 8.7, 10.1, 10.3). Tolera
 // h == nil como el resto de register* para no romper el wiring en pruebas que
 // no inyectan este handler.
 func registerUserRoutes(rg *gin.RouterGroup, h *UsersHandler, aud audit.Repository) {
@@ -260,7 +231,7 @@ func registerUserRoutes(rg *gin.RouterGroup, h *UsersHandler, aud audit.Reposito
 // registerRoleRoutes registra las rutas de administración RBAC de roles. Las
 // lecturas (GET /roles y GET /roles/:id) exigen (roles, ver); las escrituras
 // exigen (roles, crear) para POST /roles, (roles, editar) para PUT /roles y
-// (roles, eliminar) para DELETE /roles/:id, todo en el país efectivo (Req. 8.1,
+// (roles, eliminar) para DELETE /roles/:id (Req. 8.1,
 // 8.5, 8.7, 11.1, 11.3). Tolera h == nil como el resto de register* para no
 // romper el wiring en pruebas que no inyectan este handler.
 func registerRoleRoutes(rg *gin.RouterGroup, h *RolesHandler, aud audit.Repository) {
@@ -297,7 +268,7 @@ func registerAuditRoutes(rg *gin.RouterGroup, h *AuditHandler) {
 // configurado por entorno (design.md "Security" → CORS). Se implementa a mano
 // para no añadir una dependencia nueva: refleja el origen permitido, admite
 // credenciales y las cabeceras/métodos que usa el front (Authorization,
-// Content-Type y X-Country para el selector de país; GET/POST/PUT/DELETE/OPTIONS),
+// Content-Type; GET/POST/PUT/DELETE/OPTIONS),
 // y responde al preflight OPTIONS con 204 cortando la cadena.
 //
 // Si allowedOrigin está vacío, no se emite Access-Control-Allow-Origin (CORS
@@ -314,7 +285,7 @@ func corsMiddleware(allowedOrigin string) gin.HandlerFunc {
 			h.Add("Vary", "Origin")
 			h.Set("Access-Control-Allow-Credentials", "true")
 			h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-			h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Country")
+			h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
 			h.Set("Access-Control-Max-Age", "86400")
 		}
 

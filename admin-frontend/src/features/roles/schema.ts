@@ -1,8 +1,7 @@
 /**
  * Schemas Zod del recurso Rol (crear/editar) con mensajes en español.
  *
- * Modelo (rediseño): un permiso de ROL es la dupla Recurso × Acción (SIN país).
- * El país es scope del usuario (ver features/users). Replican la validación
+ * Un permiso de ROL es la dupla Recurso × Acción. Replican la validación
  * server-side del admin-backend (roles_handler.go: roleCreateBody/roleEditBody
  * con rolePermissionDTO {resource, action}).
  *
@@ -34,7 +33,7 @@ const RESOURCE_VALUES = [
 
 /**
  * Permiso atómico de un rol: la dupla Recurso × Acción (espejo de
- * rolePermissionDTO del backend). El país NO forma parte del permiso de rol.
+ * rolePermissionDTO del backend).
  */
 export const permissionSchema = z.object({
   // El recurso es o bien uno del catálogo cerrado, o bien un recurso de módulo

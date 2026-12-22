@@ -3,7 +3,6 @@ package auth
 import (
 	"errors"
 	"fmt"
-	"strings"
 )
 
 // Resource identifica un recurso administrable del panel (p. ej. "users",
@@ -16,13 +15,12 @@ type Resource string
 // (Req. 1.3, 1.4).
 type Action string
 
-// Permission es la terna atómica de autorización Recurso × Acción × País
-// (Req. 1.1). Se serializa de forma compacta con claves cortas para reducir el
-// tamaño de los documentos y claims que la contienen.
+// Permission es la dupla atómica de autorización Recurso × Acción. Se serializa
+// de forma compacta con claves cortas para reducir el tamaño de los documentos y
+// claims que la contienen.
 type Permission struct {
 	Resource Resource `json:"r"`
 	Action   Action   `json:"a"`
-	Country  string   `json:"c"`
 }
 
 // Constantes de recursos del catálogo cerrado (Req. 1.2).
@@ -42,7 +40,7 @@ const (
 	// (connection-templates): ver/crear/editar/eliminar (Req. 5). Igual que
 	// module-builder, es un recurso del catálogo cerrado que NO se codifica en el
 	// bitmask: sus permisos viajan por el claim `modperms` bajo el slug reservado
-	// ConnectionsSlug ("__connections__"), sellados por país (D-6).
+	// ConnectionsSlug ("__connections__").
 	ResourceConnections Resource = "connections"
 )
 
@@ -74,8 +72,6 @@ var (
 	ErrInvalidResource = errors.New("auth: recurso inválido")
 	// ErrInvalidAction indica que la acción no es válida para el recurso dado.
 	ErrInvalidAction = errors.New("auth: acción inválida para el recurso")
-	// ErrInvalidCountry indica que el país no está entre los países configurados.
-	ErrInvalidCountry = errors.New("auth: país no configurado")
 )
 
 // AllResources devuelve el catálogo completo de recursos administrables, en un
@@ -133,45 +129,8 @@ func IsValidAction(r Resource, a Action) bool {
 	return false
 }
 
-// ValidatePermission valida los tres componentes de una terna de permiso contra
-// el catálogo cerrado y la lista de países configurados (Req. 1.7, 2.3, 5.4):
-//
-//   - El recurso debe pertenecer al catálogo (IsValidResource).
-//   - La acción debe ser válida para ese recurso (IsValidAction).
-//   - El país debe coincidir con alguno de configuredCountries, comparando sin
-//     distinguir mayúsculas/minúsculas y normalizando a minúsculas.
-//
-// Devuelve nil si la terna es válida. En caso contrario devuelve un error claro
-// en español que identifica el campo inválido (recurso, acción o país) y envuelve
-// el error centinela correspondiente (ErrInvalidResource/ErrInvalidAction/
-// ErrInvalidCountry). Nunca entra en pánico.
-func ValidatePermission(p Permission, configuredCountries []string) error {
-	if !IsValidResource(p.Resource) {
-		return fmt.Errorf("%w: %q", ErrInvalidResource, string(p.Resource))
-	}
-
-	if !IsValidAction(p.Resource, p.Action) {
-		return fmt.Errorf("%w: la acción %q no es válida para el recurso %q",
-			ErrInvalidAction, string(p.Action), string(p.Resource))
-	}
-
-	country := strings.ToLower(strings.TrimSpace(p.Country))
-	if country == "" {
-		return fmt.Errorf("%w: %q", ErrInvalidCountry, p.Country)
-	}
-
-	for _, configured := range configuredCountries {
-		if strings.ToLower(strings.TrimSpace(configured)) == country {
-			return nil
-		}
-	}
-
-	return fmt.Errorf("%w: %q", ErrInvalidCountry, p.Country)
-}
-
-// ValidateRolePermission valida un permiso de ROL, que en el nuevo modelo es
-// únicamente la dupla Recurso × Acción (sin país): el país ya no vive en el rol
-// sino en el scope del usuario. Devuelve ErrInvalidResource si el recurso no
+// ValidateRolePermission valida un permiso de ROL (dupla Recurso × Acción).
+// Devuelve ErrInvalidResource si el recurso no
 // pertenece al catálogo o ErrInvalidAction si la acción no es válida para ese
 // recurso; nil si la dupla es válida. Nunca entra en pánico.
 func ValidateRolePermission(r Resource, a Action) error {
@@ -183,20 +142,4 @@ func ValidateRolePermission(r Resource, a Action) error {
 			ErrInvalidAction, string(a), string(r))
 	}
 	return nil
-}
-
-// IsValidCountry indica si country (normalizado a minúsculas y sin espacios de
-// relleno) pertenece a la lista de países configurados. Útil para validar el
-// scope de países de un usuario contra los países habilitados.
-func IsValidCountry(country string, configuredCountries []string) bool {
-	c := strings.ToLower(strings.TrimSpace(country))
-	if c == "" {
-		return false
-	}
-	for _, configured := range configuredCountries {
-		if strings.ToLower(strings.TrimSpace(configured)) == c {
-			return true
-		}
-	}
-	return false
 }

@@ -32,11 +32,6 @@ vi.mock("@/lib/use-permissions", () => ({
   useModulePermissions: () => useModulePermissionsMock(),
 }));
 
-vi.mock("@/lib/country", () => ({
-  getCountry: () => "gt",
-  subscribeCountry: () => () => {},
-}));
-
 // Se importa DESPUÉS de declarar los mocks para que el componente los use.
 import { ModuleView } from "@/features/modules/components/module-view";
 
@@ -107,7 +102,6 @@ function simpleDef() {
     slug: "afiliaciones",
     name: "Afiliaciones",
     sourceType: "postgres",
-    countryScope: "none",
     fetchMapping: { table: "afiliaciones" },
     displayMapping: {
       columns: [{ field: "nombre", label: "Nombre", order: 0 }],
@@ -127,7 +121,6 @@ function dynamicDef() {
     slug: "planes",
     name: "Planes",
     sourceType: "postgres",
-    countryScope: "none",
     fetchMapping: { table: "planes" },
     displayMapping: {
       columns: [
@@ -266,7 +259,6 @@ function directCreateDef() {
     slug: "afiliaciones",
     name: "Afiliaciones",
     sourceType: "postgres",
-    countryScope: "none",
     fetchMapping: { table: "afiliaciones" },
     displayMapping: {
       columns: [{ field: "nombre", label: "Nombre", order: 0 }],
@@ -302,7 +294,7 @@ describe("ModuleView — camino directo (RF-4): crear sin campos que requieran i
     const mutateMock = vi.fn();
     setupHooks({ def: directCreateDef() });
     useModulePermissionsMock.mockReturnValue([
-      { slug: "afiliaciones", action: "crear", country: "*" },
+      { slug: "afiliaciones", action: "crear" },
     ]);
     useModuleActionMock.mockReturnValue({
       isPending: false,

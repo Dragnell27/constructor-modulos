@@ -279,7 +279,6 @@ describe("plantilla de conexión + valores variables (connection-templates)", ()
       slug: "ventas-gt",
       name: "Ventas GT",
       sourceType: "postgres",
-      countryScope: "none",
       fetchMapping: { table: "t" },
       displayMapping: { columns: [] },
       listParams: {},
@@ -305,7 +304,6 @@ describe("fromDefinition con una definición SIN campos select", () => {
       slug: "afiliaciones",
       name: "Afiliaciones",
       sourceType: "postgres",
-      countryScope: "none",
       fetchMapping: { table: "afiliaciones" },
       displayMapping: { columns: [] },
       listParams: {},
@@ -351,7 +349,6 @@ describe("fromCopyableDefinition (copiar configuración al crear)", () => {
     slug: "ventas-gt",
     name: "Ventas GT",
     sourceType: "postgres",
-    countryScope: "multi",
     fetchMapping: { table: "ventas" },
     displayMapping: {
       columns: [{ field: "monto", label: "Monto", order: 0, format: "" }],
@@ -406,8 +403,6 @@ describe("fromCopyableDefinition (copiar configuración al crear)", () => {
     const edit = fromDefinition(sourceDef);
 
     // Todo lo que se debe copiar coincide con el estado de edición.
-    // (countryScope ya no forma parte del estado del asistente: se eliminó el
-    // control; el DTO conserva el campo y al guardar se fija a 'none'.)
     expect(copy.sourceType).toBe(edit.sourceType);
     expect(copy.menuPath).toBe(edit.menuPath);
     expect(copy.pgTable).toBe(edit.pgTable);
@@ -476,7 +471,6 @@ describe("columnas: banderas visible/isPrimaryKey/editable", () => {
       slug: "m",
       name: "M",
       sourceType: "postgres",
-      countryScope: "none",
       fetchMapping: { table: "t" },
       displayMapping: {
         columns: [
@@ -634,7 +628,6 @@ describe("round-trip de `hidden` en un campo constante de escritura", () => {
       slug: "m",
       name: "M",
       sourceType: "postgres",
-      countryScope: "none",
       fetchMapping: { table: "t" },
       displayMapping: { columns: [] },
       listParams: {},
@@ -773,7 +766,6 @@ describe("round-trip toDefinitionInput / fromDefinition de un campo dynamic", ()
       slug: "m",
       name: "M",
       sourceType: "postgres",
-      countryScope: "none",
       fetchMapping: { table: "t" },
       displayMapping: { columns: [] },
       listParams: {},

@@ -5,7 +5,7 @@
  * El árbol de módulos agrupa los módulos por su `menu_path` en carpetas
  * (segmentos intermedios) y hojas (los módulos). Este módulo recuerda qué
  * carpetas están EXPANDIDAS, persistiéndolo entre recargas en `localStorage`,
- * con el mismo patrón SSR-safe que `lib/country.ts` y `lib/session.ts`: lectura
+ * con el mismo patrón SSR-safe que `lib/session.ts`: lectura
  * y escritura directa de `localStorage` con guardas `isBrowser()`, un bus de
  * suscriptores in-tab para `useSyncExternalStore`, y degradación silenciosa a
  * "todo contraído" cuando el almacenamiento está bloqueado.

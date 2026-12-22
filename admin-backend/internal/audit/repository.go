@@ -21,7 +21,6 @@ type auditRow struct {
 	Resource   string    `gorm:"column:resource;type:varchar(32);not null"`
 	Action     string    `gorm:"column:action;type:varchar(32);not null"`
 	ObjectID   string    `gorm:"column:object_id;type:varchar(128)"`
-	Country    string    `gorm:"column:country;type:varchar(8)"`
 	Outcome    string    `gorm:"column:outcome;type:varchar(16);not null"`
 	StatusCode int       `gorm:"column:status_code;not null"`
 	ErrorCode  string    `gorm:"column:error_code;type:varchar(64)"`
@@ -55,7 +54,6 @@ func (r *gormRepository) Insert(ctx context.Context, e Entry) error {
 		Resource:   e.Resource,
 		Action:     e.Action,
 		ObjectID:   e.ObjectID,
-		Country:    strings.ToLower(strings.TrimSpace(e.Country)),
 		Outcome:    e.Outcome,
 		StatusCode: e.StatusCode,
 		ErrorCode:  e.ErrorCode,
@@ -141,7 +139,6 @@ func toEntry(row auditRow) Entry {
 		Resource:   row.Resource,
 		Action:     row.Action,
 		ObjectID:   row.ObjectID,
-		Country:    row.Country,
 		Outcome:    row.Outcome,
 		StatusCode: row.StatusCode,
 		ErrorCode:  row.ErrorCode,

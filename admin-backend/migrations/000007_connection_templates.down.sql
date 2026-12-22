@@ -1,5 +1,5 @@
 -- Feature: connection-templates
--- Migration 000008 (down): revierte EXCLUSIVAMENTE el esquema (DDL vacío de
+-- Migration 000007 (down): revierte EXCLUSIVAMENTE el esquema (DDL vacío de
 -- datos). Reversa el orden del up: índice, menu_path, secrets_enc_legacy,
 -- connection_template_id, tabla.
 --

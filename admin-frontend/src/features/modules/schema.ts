@@ -1321,11 +1321,6 @@ export function toDefinitionInput(state: WizardState): ModuleDefinitionInput {
     slug: state.slug,
     name: state.name,
     sourceType: state.sourceType,
-    // El ámbito de país se eliminó del asistente: todos los módulos de BD se
-    // comportan como país '*' (acceso independiente de país). Se FIJA siempre a
-    // 'none' en el DTO; el backend sigue aceptando el campo y su lógica de
-    // permisos (country_scope) permanece intacta (autorización viva).
-    countryScope: "none",
     menuPath: state.menuPath,
     fetchMapping,
     displayMapping,
@@ -1586,9 +1581,6 @@ export function fromDefinition(def: ModuleDefinitionInput): WizardState {
     // Las definiciones antiguas de origen "api" ya no pueden editarse (el backend
     // las rechaza al guardar): cualquier valor desconocido se trata como postgres.
     sourceType: toSourceType(def.sourceType),
-    // countryScope ya no forma parte del estado del asistente (se eliminó el
-    // control). El backend conserva el valor del módulo; al reguardar,
-    // toDefinitionInput vuelve a fijarlo en 'none'.
     menuPath: def.menuPath ?? "",
     connectionTemplateId: def.dataSource?.connectionTemplateId ?? "",
     // Los valores variables llegan vacíos (el backend nunca los devuelve).

@@ -5,8 +5,8 @@
  *
  * - Lista los roles con `useRoles`, mostrando el nombre y el número de permisos.
  * - Enlaza a crear (`/roles/new`) y editar (`/roles/edit?id=...`).
- * - El botón "Crear" se muestra sólo si el usuario puede crear roles en el país
- *   seleccionado (`can(perms, "roles", "crear", country)`); el botón "Eliminar"
+ * - El botón "Crear" se muestra sólo si el usuario puede crear roles
+ *   (`can(perms, "roles", "crear")`); el botón "Eliminar"
  *   sólo si puede eliminarlos (`"eliminar"`). La seguridad REAL la aplica el backend;
  *   esto es sólo visibilidad de UI (Req. 9.x).
  * - El borrado usa `useDeleteRole`; si el backend responde 409 (`ROLE_ASSIGNED`)
@@ -30,28 +30,17 @@ import {
 import { FeedbackBanner } from "@/components/feedback-banner";
 import { toast } from "@/lib/use-toast";
 import { ConfirmActionDialog } from "@/features/modules/components/confirm-action-dialog";
-import { getCountry, subscribeCountry } from "@/lib/country";
 import { usePermissions } from "@/lib/use-permissions";
 import { can } from "@/lib/permissions";
 import { useRoles, useDeleteRole, type Role } from "@/features/roles/hooks";
 import { usePageTitle } from "@/lib/page-chrome";
 import { RolesSuccessToast } from "./roles-success-toast";
 
-/** Lee de forma reactiva (y SSR-safe) el país seleccionado en el selector. */
-function useSelectedCountry(): string {
-  return React.useSyncExternalStore(
-    subscribeCountry,
-    () => getCountry() ?? "",
-    () => "",
-  );
-}
-
 export default function RolesPage() {
   usePageTitle("Roles");
   const perms = usePermissions();
-  const country = useSelectedCountry();
-  const canCreate = can(perms, "roles", "crear", country);
-  const canDelete = can(perms, "roles", "eliminar", country);
+  const canCreate = can(perms, "roles", "crear");
+  const canDelete = can(perms, "roles", "eliminar");
 
   const { data, isLoading, isError, error } = useRoles();
   const deleteRole = useDeleteRole();
@@ -68,7 +57,7 @@ export default function RolesPage() {
     <div className="mx-auto w-full max-w-5xl space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          Define roles y los permisos recurso × acción por país.
+          Define roles y los permisos recurso × acción.
         </p>
         {canCreate ? (
           <Button asChild>

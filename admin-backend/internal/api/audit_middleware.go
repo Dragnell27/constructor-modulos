@@ -85,7 +85,7 @@ func setAuditMessage(c *gin.Context, message string) {
 }
 
 // AuditMiddleware construye el middleware que registra en la bitácora cada
-// operación de escritura de `resource`/`action`. Captura el actor, el país y el
+// operación de escritura de `resource`/`action`. Captura el actor y el
 // payload (redaccionado) ANTES de ejecutar el handler, deja correr la cadena y,
 // en una función diferida, registra el resultado (success/error según el status
 // final, incluido un 403 de RequirePermission) junto con el id del objeto
@@ -224,7 +224,6 @@ func recordAudit(c *gin.Context, repo audit.Repository, resource auth.Resource, 
 
 	actorID, _ := middleware.CurrentUserID(c)
 	actorName, _ := middleware.CurrentUsername(c)
-	country, _ := CountryFromContext(c)
 
 	entry := audit.Entry{
 		ActorID:    actorID,
@@ -232,7 +231,6 @@ func recordAudit(c *gin.Context, repo audit.Repository, resource auth.Resource, 
 		Resource:   string(resource),
 		Action:     string(action),
 		ObjectID:   resolveObjectID(c, resource),
-		Country:    country,
 		Outcome:    outcome,
 		StatusCode: status,
 		ErrorCode:  auditErrorCode(c),

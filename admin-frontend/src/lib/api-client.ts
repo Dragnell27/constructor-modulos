@@ -24,7 +24,6 @@ import axios, {
 
 import { env } from "@/lib/env";
 import { clearSessionToken, getSessionToken } from "@/lib/session";
-import { getCountry } from "@/lib/country";
 
 /**
  * Error normalizado de la API del backend. Es lo que recibe el `catch`/`onError`
@@ -161,12 +160,6 @@ apiClient.interceptors.request.use(
     const token = getSessionToken();
     if (token) {
       config.headers.set("Authorization", `Bearer ${token}`);
-    }
-    // Selector de país: adjunta X-Country con el país seleccionado. Si no hay
-    // selección (null), no se envía y el backend usa su país por defecto.
-    const country = getCountry();
-    if (country) {
-      config.headers.set("X-Country", country);
     }
     return config;
   },

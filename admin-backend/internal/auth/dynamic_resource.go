@@ -75,9 +75,6 @@ func SlugFromDynamicResource(r Resource) (string, bool) {
 //     slug reservado ModuleDefsSlug ("__defs__"), para el CRUD de definiciones.
 //   - resource con prefijo "mod:": va a módulos bajo su <slug>.
 //   - cualquier otro recurso: permanece en el conjunto estático.
-//
-// El país de cada permiso se conserva. Un módulo cuyo permiso tenga país vacío
-// se transporta como "cualquier país" (lo normaliza EffectiveModulePermissions).
 func SplitEffectivePermissions(e EffectivePermissions) (EffectivePermissions, EffectiveModulePermissions) {
 	staticList := make([]Permission, 0)
 	moduleList := make([]ModulePermission, 0)
@@ -85,24 +82,12 @@ func SplitEffectivePermissions(e EffectivePermissions) (EffectivePermissions, Ef
 	for _, p := range e.List() {
 		switch {
 		case p.Resource == ResourceModuleBuilder:
-			moduleList = append(moduleList, ModulePermission{
-				Slug:    ModuleDefsSlug,
-				Action:  p.Action,
-				Country: p.Country,
-			})
+			moduleList = append(moduleList, ModulePermission{Slug: ModuleDefsSlug, Action: p.Action})
 		case p.Resource == ResourceConnections:
-			moduleList = append(moduleList, ModulePermission{
-				Slug:    ConnectionsSlug,
-				Action:  p.Action,
-				Country: p.Country,
-			})
+			moduleList = append(moduleList, ModulePermission{Slug: ConnectionsSlug, Action: p.Action})
 		case IsDynamicResource(p.Resource):
 			slug, _ := SlugFromDynamicResource(p.Resource)
-			moduleList = append(moduleList, ModulePermission{
-				Slug:    slug,
-				Action:  p.Action,
-				Country: p.Country,
-			})
+			moduleList = append(moduleList, ModulePermission{Slug: slug, Action: p.Action})
 		default:
 			staticList = append(staticList, p)
 		}

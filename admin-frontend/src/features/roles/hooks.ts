@@ -55,7 +55,7 @@ export interface Role {
 
 /**
  * Entrada de creación de un rol (`POST /roles`). Los permisos usan el shape de
- * `Permission` del catálogo (recurso/acción tipados, sin país).
+ * `Permission` del catálogo (recurso/acción tipados).
  */
 export interface RoleCreateInput {
   readonly name: string;

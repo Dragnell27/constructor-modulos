@@ -24,18 +24,6 @@ func (userRole) TableName() string {
 	return "user_roles"
 }
 
-// userCountry mapea la tabla `user_countries` (user_id, country): el scope de
-// países del usuario. Rediseño 000003: el país vive en el usuario, no en el rol.
-type userCountry struct {
-	UserID  string `gorm:"column:user_id;type:uuid;primaryKey"`
-	Country string `gorm:"column:country;type:varchar(8);primaryKey"`
-}
-
-// TableName fija el nombre de la tabla para GORM.
-func (userCountry) TableName() string {
-	return "user_countries"
-}
-
 // Repository define las operaciones de persistencia sobre usuarios.
 type Repository interface {
 	// FindByUsername busca un usuario por su nombre de login, activo o no.
@@ -50,13 +38,9 @@ type Repository interface {
 	Create(ctx context.Context, user *User) error
 	// SetRoles reemplaza por completo las asignaciones de roles del usuario.
 	SetRoles(ctx context.Context, userID string, roleIDs []string) error
-	// SetCountries reemplaza por completo el scope de países del usuario.
-	SetCountries(ctx context.Context, userID string, countries []string) error
-	// CountriesForUser devuelve los países del scope del usuario (minúsculas).
-	CountriesForUser(ctx context.Context, userID string) ([]string, error)
-	// UpdateRolesStatusAndCountries actualiza el estado de activación y reemplaza
-	// roles y países del usuario, todo en una única transacción (Req. 4.2, 4.4).
-	UpdateRolesStatusAndCountries(ctx context.Context, userID string, roleIDs []string, isActive bool, countries []string) error
+	// UpdateRolesAndStatus actualiza el estado de activación y reemplaza los
+	// roles del usuario, todo en una única transacción (Req. 4.2, 4.4).
+	UpdateRolesAndStatus(ctx context.Context, userID string, roleIDs []string, isActive bool) error
 	// UpdatePasswordHash actualiza únicamente el hash de contraseña del usuario.
 	UpdatePasswordHash(ctx context.Context, userID string, passwordHash string) error
 	// ExistsByUsername indica si ya existe un usuario con ese username.
@@ -160,39 +144,9 @@ func (r *gormRepository) SetRoles(ctx context.Context, userID string, roleIDs []
 	return nil
 }
 
-// SetCountries reemplaza por completo el scope de países del usuario.
-func (r *gormRepository) SetCountries(ctx context.Context, userID string, countries []string) error {
-	if strings.TrimSpace(userID) == "" {
-		return fmt.Errorf("users: el id de usuario no puede estar vacío")
-	}
-	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		return replaceUserCountries(tx, userID, countries)
-	})
-	if err != nil {
-		return fmt.Errorf("users: error asignando países: %w", err)
-	}
-	return nil
-}
-
-// CountriesForUser devuelve los países del scope del usuario, ordenados.
-func (r *gormRepository) CountriesForUser(ctx context.Context, userID string) ([]string, error) {
-	var countries []string
-	if err := r.db.WithContext(ctx).
-		Table("user_countries").
-		Where("user_id = ?", userID).
-		Order("country").
-		Pluck("country", &countries).Error; err != nil {
-		return nil, fmt.Errorf("users: error listando países del usuario: %w", err)
-	}
-	if countries == nil {
-		countries = []string{}
-	}
-	return countries, nil
-}
-
-// UpdateRolesStatusAndCountries actualiza is_active y reemplaza roles y países
-// del usuario en una única transacción atómica.
-func (r *gormRepository) UpdateRolesStatusAndCountries(ctx context.Context, userID string, roleIDs []string, isActive bool, countries []string) error {
+// UpdateRolesAndStatus actualiza is_active y reemplaza los roles del usuario en
+// una única transacción atómica.
+func (r *gormRepository) UpdateRolesAndStatus(ctx context.Context, userID string, roleIDs []string, isActive bool) error {
 	if strings.TrimSpace(userID) == "" {
 		return fmt.Errorf("users: el id de usuario no puede estar vacío")
 	}
@@ -204,16 +158,13 @@ func (r *gormRepository) UpdateRolesStatusAndCountries(ctx context.Context, user
 		if res.RowsAffected == 0 {
 			return ErrNotFound
 		}
-		if err := replaceUserRoles(tx, userID, roleIDs); err != nil {
-			return err
-		}
-		return replaceUserCountries(tx, userID, countries)
+		return replaceUserRoles(tx, userID, roleIDs)
 	})
 	if err != nil {
 		if errors.Is(err, ErrNotFound) {
 			return err
 		}
-		return fmt.Errorf("users: error actualizando roles, estado y países: %w", err)
+		return fmt.Errorf("users: error actualizando roles y estado: %w", err)
 	}
 	return nil
 }
@@ -275,31 +226,6 @@ func replaceUserRoles(tx *gorm.DB, userID string, roleIDs []string) error {
 		}
 		seen[id] = struct{}{}
 		rows = append(rows, userRole{UserID: userID, RoleID: id})
-	}
-	if len(rows) == 0 {
-		return nil
-	}
-	return tx.Create(&rows).Error
-}
-
-// replaceUserCountries borra el scope actual e inserta los países dados,
-// normalizados a minúsculas, sin vacíos ni duplicados.
-func replaceUserCountries(tx *gorm.DB, userID string, countries []string) error {
-	if err := tx.Where("user_id = ?", userID).Delete(&userCountry{}).Error; err != nil {
-		return err
-	}
-	rows := make([]userCountry, 0, len(countries))
-	seen := make(map[string]struct{}, len(countries))
-	for _, country := range countries {
-		c := strings.ToLower(strings.TrimSpace(country))
-		if c == "" {
-			continue
-		}
-		if _, dup := seen[c]; dup {
-			continue
-		}
-		seen[c] = struct{}{}
-		rows = append(rows, userCountry{UserID: userID, Country: c})
 	}
 	if len(rows) == 0 {
 		return nil

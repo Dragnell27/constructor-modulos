@@ -88,14 +88,13 @@ func (r *gormRepository) FindBySlug(ctx context.Context, slug string) (*Definiti
 // (sin exponer secretos) y sus acciones.
 func (r *gormRepository) assemble(ctx context.Context, dr definitionRow) (*Definition, error) {
 	def := &Definition{
-		ID:           dr.ID,
-		Slug:         dr.Slug,
-		Name:         dr.Name,
-		SourceType:   dr.SourceType,
-		CountryScope: dr.CountryScope,
-		MenuPath:     dr.MenuPath,
-		CreatedAt:    dr.CreatedAt,
-		UpdatedAt:    dr.UpdatedAt,
+		ID:         dr.ID,
+		Slug:       dr.Slug,
+		Name:       dr.Name,
+		SourceType: dr.SourceType,
+		MenuPath:   dr.MenuPath,
+		CreatedAt:  dr.CreatedAt,
+		UpdatedAt:  dr.UpdatedAt,
 	}
 	def.FetchMapping = decodeJSONObject(dr.FetchMapping)
 	def.DisplayMapping = decodeJSONObject(dr.DisplayMapping)
@@ -229,7 +228,6 @@ func (r *gormRepository) Create(ctx context.Context, def *Definition, sec Secret
 			Slug:           def.Slug,
 			Name:           strings.TrimSpace(def.Name),
 			SourceType:     def.SourceType,
-			CountryScope:   defaultCountryScope(def.CountryScope),
 			MenuPath:       strings.TrimSpace(def.MenuPath),
 			FetchMapping:   encodeJSONObject(def.FetchMapping),
 			DisplayMapping: encodeJSONObject(def.DisplayMapping),
@@ -285,7 +283,6 @@ func (r *gormRepository) Update(ctx context.Context, def *Definition, sec Secret
 		updates := map[string]any{
 			"name":            strings.TrimSpace(def.Name),
 			"source_type":     def.SourceType,
-			"country_scope":   defaultCountryScope(def.CountryScope),
 			"menu_path":       strings.TrimSpace(def.MenuPath),
 			"fetch_mapping":   encodeJSONObject(def.FetchMapping),
 			"display_mapping": encodeJSONObject(def.DisplayMapping),
@@ -1236,14 +1233,6 @@ func validateMultiTable(def *Definition) error {
 	}
 
 	return nil
-}
-
-// defaultCountryScope normaliza el ámbito de país; vacío cae a "none".
-func defaultCountryScope(scope string) string {
-	if scope == CountryScopeMulti {
-		return CountryScopeMulti
-	}
-	return CountryScopeNone
 }
 
 // isEmpty indica que no se aportan valores VARIABLE ("sin cambios" en TODAS las

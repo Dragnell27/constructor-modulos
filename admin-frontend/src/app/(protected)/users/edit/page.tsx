@@ -19,8 +19,7 @@
  *
  * Envuelta en <Suspense> por el uso de `useSearchParams` (requisito de Next.js
  * App Router para rutas que leen parámetros de búsqueda en el cliente). La ruta
- * se guarda por permiso `users:editar` sobre el país seleccionado (salvaguarda
- * de UI; la seguridad real la aplica el backend) (Req. 16.6).
+ * se guarda por permiso `users:editar` (salvaguarda de UI; la seguridad real la aplica el backend) (Req. 16.6).
  */
 import * as React from "react";
 import Link from "next/link";
@@ -40,7 +39,6 @@ import {
 import { Label } from "@/components/ui/label";
 import { FeedbackBanner } from "@/components/feedback-banner";
 import { useRoles } from "@/features/roles/hooks";
-import { useCountriesMeta } from "@/features/meta/hooks";
 import {
   useResetUserPassword,
   useUpdateUser,
@@ -49,16 +47,6 @@ import {
 import { userEditSchema, type UserEditInput } from "@/features/users/schema";
 import { usePermissions } from "@/lib/use-permissions";
 import { can } from "@/lib/permissions";
-import { countryLabel, getCountry, subscribeCountry } from "@/lib/country";
-
-/** Lee el país seleccionado de forma reactiva y SSR-safe (igual que el selector). */
-function useSelectedCountry(): string | null {
-  return React.useSyncExternalStore(
-    subscribeCountry,
-    () => getCountry(),
-    () => null,
-  );
-}
 
 /** Bloque destacado que muestra una contraseña generada con botón de copiar. */
 function GeneratedPasswordNotice({ password }: { readonly password: string }) {
@@ -110,8 +98,7 @@ function UserEditContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const perms = usePermissions();
-  const country = useSelectedCountry() ?? "";
-  const allowed = can(perms, "users", "editar", country);
+  const allowed = can(perms, "users", "editar");
 
   const id = searchParams.get("id") ?? undefined;
   const hasId = Boolean(id);
@@ -135,14 +122,6 @@ function UserEditContent() {
   const roles = rolesResult?.items ?? [];
 
   const {
-    data: countriesMeta,
-    isLoading: countriesLoading,
-    isError: countriesError,
-    error: countriesErrorObj,
-  } = useCountriesMeta();
-  const availableCountries = countriesMeta?.countries ?? [];
-
-  const {
     control,
     register,
     handleSubmit,
@@ -150,7 +129,7 @@ function UserEditContent() {
     formState: { errors },
   } = useForm<UserEditInput>({
     resolver: zodResolver(userEditSchema),
-    defaultValues: { id: id ?? "", roleIds: [], countries: [], isActive: true },
+    defaultValues: { id: id ?? "", roleIds: [], isActive: true },
   });
 
   // Precargar valores cuando llega el detalle del usuario. La BRECHA CONOCIDA
@@ -161,7 +140,6 @@ function UserEditContent() {
       reset({
         id: user.id,
         roleIds: user.roles.map((role) => role.id),
-        countries: [...user.countries],
         isActive: user.isActive,
       });
     }
@@ -331,73 +309,6 @@ function UserEditContent() {
           ) : null}
         </fieldset>
 
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium leading-none text-foreground">
-            Países
-          </legend>
-          <p className="text-sm text-muted-foreground">
-            Países en los que el usuario puede operar.
-          </p>
-
-          {countriesLoading ? (
-            <div
-              className="flex items-center gap-2 text-sm text-muted-foreground"
-              role="status"
-            >
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              Cargando países...
-            </div>
-          ) : countriesError ? (
-            <FeedbackBanner
-              tone="error"
-              message={
-                countriesErrorObj?.message ??
-                "No se pudieron cargar los países. Intenta de nuevo."
-              }
-            />
-          ) : availableCountries.length === 0 ? (
-            <p className="rounded-md border border-border bg-input px-3 py-2 text-sm text-muted-foreground">
-              No hay países configurados.
-            </p>
-          ) : (
-            <Controller
-              control={control}
-              name="countries"
-              render={({ field }) => (
-                <div className="space-y-2 rounded-md border border-border bg-input p-3">
-                  {availableCountries.map((code) => {
-                    const checked = field.value.includes(code);
-                    return (
-                      <label
-                        key={code}
-                        className="flex items-center gap-2 text-sm text-foreground"
-                      >
-                        <input
-                          type="checkbox"
-                          className="size-4 rounded border-input accent-primary"
-                          checked={checked}
-                          onChange={(event) => {
-                            const next = event.target.checked
-                              ? [...field.value, code]
-                              : field.value.filter((c) => c !== code);
-                            field.onChange(next);
-                          }}
-                        />
-                        {countryLabel(code)}
-                      </label>
-                    );
-                  })}
-                </div>
-              )}
-            />
-          )}
-
-          {errors.countries ? (
-            <p className="text-sm text-destructive">
-              {errors.countries.message}
-            </p>
-          ) : null}
-        </fieldset>
 
         <div className="space-y-2">
           <Label htmlFor="isActive" className="flex items-center gap-2">

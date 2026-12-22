@@ -36,9 +36,8 @@ type Repository interface {
 	// RolesForUser devuelve los roles (id + nombre) asignados al usuario, vía
 	// user_roles ⋈ roles. Útil para precargar el formulario de edición.
 	RolesForUser(ctx context.Context, userID string) ([]RoleRef, error)
-	// PermissionsForUser devuelve los permisos EFECTIVOS del usuario como el
-	// producto cartesiano de (acciones recurso×acción de sus roles) × (países
-	// del usuario, tabla user_countries), sin duplicados (Req. 7.1).
+	// PermissionsForUser devuelve los permisos EFECTIVOS del usuario: la unión
+	// de las duplas recurso×acción de sus roles, sin duplicados (Req. 7.1).
 	PermissionsForUser(ctx context.Context, userID string) (auth.EffectivePermissions, error)
 	// CountActiveAdmins devuelve el número de usuarios activos cuyos permisos
 	// efectivos habilitan la administración (Req. 14.1).
@@ -274,9 +273,8 @@ type rolePair struct {
 	Action   string
 }
 
-// PermissionsForUser calcula los permisos efectivos del usuario como el producto
-// cartesiano de las duplas (recurso, acción) de sus roles por los países de su
-// scope (user_countries). Sin países el conjunto es vacío (Req. 7.1).
+// PermissionsForUser calcula los permisos efectivos del usuario como la unión de
+// las duplas (recurso, acción) de sus roles (Req. 7.1).
 func (r *gormRepository) PermissionsForUser(ctx context.Context, userID string) (auth.EffectivePermissions, error) {
 	// Duplas (recurso, acción) de la unión de los roles del usuario.
 	var pairs []rolePair
@@ -290,25 +288,12 @@ func (r *gormRepository) PermissionsForUser(ctx context.Context, userID string) 
 		return auth.EffectivePermissions{}, fmt.Errorf("roles: error resolviendo permisos del usuario: %w", err)
 	}
 
-	// Países del scope del usuario.
-	var countries []string
-	if err := r.db.WithContext(ctx).
-		Table("user_countries").
-		Where("user_id = ?", userID).
-		Pluck("country", &countries).Error; err != nil {
-		return auth.EffectivePermissions{}, fmt.Errorf("roles: error resolviendo países del usuario: %w", err)
-	}
-
-	// Producto cartesiano: cada dupla por cada país.
-	list := make([]auth.Permission, 0, len(pairs)*len(countries))
+	list := make([]auth.Permission, 0, len(pairs))
 	for _, p := range pairs {
-		for _, country := range countries {
-			list = append(list, auth.Permission{
-				Resource: auth.Resource(p.Resource),
-				Action:   auth.Action(p.Action),
-				Country:  country,
-			})
-		}
+		list = append(list, auth.Permission{
+			Resource: auth.Resource(p.Resource),
+			Action:   auth.Action(p.Action),
+		})
 	}
 	return auth.NewEffectivePermissions(list), nil
 }
@@ -355,7 +340,7 @@ func isAdminPermissions(e auth.EffectivePermissions) bool {
 	return false
 }
 
-// insertPermissions persiste las duplas (recurso, acción) de un rol, sin país.
+// insertPermissions persiste las duplas (recurso, acción) de un rol.
 // Deduplica por dupla. No valida el catálogo (responsabilidad del handler).
 func insertPermissions(tx *gorm.DB, roleID string, perms []auth.Permission) error {
 	if len(perms) == 0 {
@@ -395,7 +380,7 @@ func toDomain(row roleRow) Role {
 }
 
 // toPermission convierte una fila de role_permissions al tipo compartido
-// auth.Permission (Country vacío: los permisos de rol son duplas).
+// auth.Permission .
 func toPermission(p RolePermission) auth.Permission {
 	return auth.Permission{
 		Resource: auth.Resource(p.Resource),

@@ -84,9 +84,6 @@ services:
       SEED_ADMIN_ROLE: ${SEED_ADMIN_ROLE:-admin}
       # ----- Cifrado de credenciales del constructor de módulos -----
       MODULE_SECRETS_KEY: ${MODULE_SECRETS_KEY:?MODULE_SECRETS_KEY es obligatorio (openssl rand -base64 32)}
-      # ----- Países -----
-      COUNTRIES: ${COUNTRIES:-co}
-      DEFAULT_COUNTRY: ${DEFAULT_COUNTRY:-}
     ports:
       - "${BACKEND_PORT:-8081}:8081"
     extra_hosts:

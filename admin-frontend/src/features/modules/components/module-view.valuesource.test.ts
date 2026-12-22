@@ -56,7 +56,6 @@ function defWith(actions: ModuleAction[], table = "planes"): ModuleDefinition {
     slug: "planes",
     name: "Planes",
     sourceType: "postgres",
-    countryScope: "none",
     fetchMapping: { table },
     displayMapping: {},
     listParams: {},

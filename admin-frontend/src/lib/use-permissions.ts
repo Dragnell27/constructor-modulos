@@ -2,8 +2,8 @@
 
 /**
  * Hook `usePermissions()` (Req. 7.2, 15.2): lee los permisos efectivos del JWT
- * de sesión del admin para condicionar la UI (ocultar botones por acción,
- * módulos del sidebar o filtrar el selector de país). La seguridad real la
+ * de sesión del admin para condicionar la UI (ocultar botones por acción o
+ * módulos del sidebar). La seguridad real la
  * aplica siempre el backend; esto es sólo visibilidad.
  *
  * El valor se calcula desde `getPermissions()` (ver `session.ts`) y se mantiene
@@ -16,13 +16,7 @@
  */
 import { useEffect, useState } from "react";
 
-import {
-  can,
-  type Action,
-  type EffectivePermissions,
-  type ModulePermissions,
-  type Resource,
-} from "@/lib/permissions";
+import type { EffectivePermissions, ModulePermissions } from "@/lib/permissions";
 import {
   SESSION_TOKEN_KEY,
   getModulePermissions,
@@ -62,22 +56,6 @@ export function usePermissions(): EffectivePermissions {
   return perms;
 }
 
-/**
- * Hook de conveniencia `useCan()`: captura los permisos actuales (vía
- * `usePermissions()`) y devuelve una función `can` ya ligada a ellos, de modo
- * que las vistas sólo pasen la terna (recurso, acción, país).
- *
- * Equivale a llamar `can(usePermissions(), resource, action, country)`, pero
- * resulta más cómodo cuando un componente evalúa varias ternas.
- */
-export function useCan(): (
-  resource: Resource,
-  action: Action,
-  country: string,
-) => boolean {
-  const perms = usePermissions();
-  return (resource, action, country) => can(perms, resource, action, country);
-}
 
 /**
  * Hook `useModulePermissions()`: lee los permisos sobre módulos dinámicos

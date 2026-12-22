@@ -44,8 +44,8 @@ type Pagination struct {
 // entrada ya validados, devolviendo el resultado y el objectId afectado (para
 // la auditoría).
 type Executor interface {
-	List(ctx context.Context, def modules.Definition, country string, q ListQuery) (rows []map[string]any, page Pagination, err error)
-	Exec(ctx context.Context, def modules.Definition, country string, act modules.Action, input map[string]any) (result any, objectID string, err error)
+	List(ctx context.Context, def modules.Definition, q ListQuery) (rows []map[string]any, page Pagination, err error)
+	Exec(ctx context.Context, def modules.Definition, act modules.Action, input map[string]any) (result any, objectID string, err error)
 }
 
 // SecretProvider descifra en memoria las credenciales del origen de un módulo
@@ -85,7 +85,7 @@ type OptionsProvider interface {
 // FilteredLister lo implementan los executors que aceptan el filtrado de
 // acciones SELECT.
 type FilteredLister interface {
-	ListFiltered(ctx context.Context, def modules.Definition, country string, q ListQuery,
+	ListFiltered(ctx context.Context, def modules.Definition, q ListQuery,
 		act modules.Action, input map[string]any) ([]map[string]any, Pagination, error)
 }
 

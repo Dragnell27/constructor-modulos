@@ -2,7 +2,7 @@ package modules
 
 import "time"
 
-// Modelos GORM que mapean las tablas de la migración 000005. Los campos JSONB se
+// Modelos GORM que mapean las tablas de la migración 000004. Los campos JSONB se
 // almacenan como []byte (serializados con encoding/json en el repositorio) para
 // no añadir la dependencia gorm.io/datatypes; secretsEnc es BYTEA (credenciales
 // cifradas con internal/secrets). Los ids los genera la BD con gen_random_uuid()
@@ -14,7 +14,6 @@ type definitionRow struct {
 	Slug           string    `gorm:"column:slug;type:varchar(64);uniqueIndex;not null"`
 	Name           string    `gorm:"column:name;type:varchar(150);not null"`
 	SourceType     string    `gorm:"column:source_type;type:varchar(16);not null"`
-	CountryScope   string    `gorm:"column:country_scope;type:varchar(16);not null;default:none"`
 	MenuPath       string    `gorm:"column:menu_path;type:varchar(512);not null;default:''"`
 	FetchMapping   []byte    `gorm:"column:fetch_mapping;type:jsonb;not null;default:'{}'"`
 	DisplayMapping []byte    `gorm:"column:display_mapping;type:jsonb;not null;default:'{}'"`

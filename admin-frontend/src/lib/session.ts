@@ -102,12 +102,12 @@ interface SessionClaims {
   readonly role?: unknown;
   readonly roles?: unknown;
   /**
-   * Permisos en forma compacta (país → código de recurso → bitmask). Lo
+   * Permisos en forma compacta (código de recurso → bitmask). Lo
    * decodifica `decodeCompactPerms` para construir `SessionUser.permissions`.
    */
   readonly perms?: unknown;
   /**
-   * Permisos de módulos dinámicos en forma compacta (país → slug → acciones).
+   * Permisos de módulos dinámicos en forma compacta (slug → acciones).
    * Lo decodifica `decodeModulePerms` para construir
    * `SessionUser.modulePermissions`.
    */
@@ -333,7 +333,7 @@ export function getRole(): Role | null {
 /**
  * Devuelve los permisos efectivos del usuario autenticado (Req. 7.2, 15.2), o
  * una lista vacía si no hay sesión utilizable. Alimenta la visibilidad por
- * permisos en la UI (ocultar botones, módulos, filtrar países); la autorización
+ * permisos en la UI (ocultar botones y módulos); la autorización
  * real la aplica siempre el backend.
  */
 export function getPermissions(): EffectivePermissions {

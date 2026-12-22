@@ -22,16 +22,16 @@ const sensitiveDriverErr = "failed to connect to `user=secreto database=basesecr
 // failingExec devuelve siempre el mismo error en todas las operaciones.
 type failingExec struct{ err error }
 
-func (e failingExec) List(context.Context, modules.Definition, string, engine.ListQuery) ([]map[string]any, engine.Pagination, error) {
+func (e failingExec) List(context.Context, modules.Definition, engine.ListQuery) ([]map[string]any, engine.Pagination, error) {
 	return nil, engine.Pagination{}, e.err
 }
-func (e failingExec) Exec(context.Context, modules.Definition, string, modules.Action, map[string]any) (any, string, error) {
+func (e failingExec) Exec(context.Context, modules.Definition, modules.Action, map[string]any) (any, string, error) {
 	return nil, "", e.err
 }
 func (e failingExec) Options(context.Context, modules.Definition, modules.DynamicSource) ([]engine.Option, error) {
 	return nil, e.err
 }
-func (e failingExec) ListFiltered(context.Context, modules.Definition, string, engine.ListQuery, modules.Action, map[string]any) ([]map[string]any, engine.Pagination, error) {
+func (e failingExec) ListFiltered(context.Context, modules.Definition, engine.ListQuery, modules.Action, map[string]any) ([]map[string]any, engine.Pagination, error) {
 	return nil, engine.Pagination{}, e.err
 }
 

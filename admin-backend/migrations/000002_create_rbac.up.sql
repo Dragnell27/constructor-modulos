@@ -15,16 +15,15 @@ CREATE TABLE IF NOT EXISTS roles (
     updated_at  TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
--- 2) Permisos de cada rol como ternas (recurso, acción, país). El catálogo de
+-- 2) Permisos de cada rol como duplas (recurso, acción). El catálogo de
 -- recursos y acciones se valida en Go; aquí basta la restricción de unicidad
--- para evitar ternas duplicadas por rol.
+-- para evitar duplas repetidas por rol.
 CREATE TABLE IF NOT EXISTS role_permissions (
     id        UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
     role_id   UUID        NOT NULL REFERENCES roles (id) ON DELETE CASCADE,
     resource  VARCHAR(32) NOT NULL,
     action    VARCHAR(32) NOT NULL,
-    country   VARCHAR(8)  NOT NULL,
-    CONSTRAINT role_permissions_unique_triple UNIQUE (role_id, resource, action, country)
+    CONSTRAINT role_permissions_unique_pair UNIQUE (role_id, resource, action)
 );
 
 -- Índice de apoyo para resolver permisos por rol (unión de permisos en login).

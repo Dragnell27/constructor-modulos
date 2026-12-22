@@ -36,7 +36,7 @@ func TestList_MultiTable_CountSelectConsistent(t *testing.T) {
 		Actions:        []modules.Action{{ActionKey: "list", Kind: modules.ActionKindList}},
 	}
 
-	_, page, err := e.List(ctx, def, "", ListQuery{Page: 1, RecordsPerPage: 10})
+	_, page, err := e.List(ctx, def, ListQuery{Page: 1, RecordsPerPage: 10})
 	if err != nil {
 		t.Fatalf("error inesperado: %v", err)
 	}

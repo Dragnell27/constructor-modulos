@@ -54,8 +54,6 @@ func main() {
 	rolesRepo := roles.NewRepository(gormDB)
 	auditRepo := audit.NewRepository(gormDB)
 
-	configuredCountries := cfg.ConfiguredCountries()
-
 	// Constructor de módulos (module-builder). Solo se activa si hay clave de
 	// cifrado configurada (MODULE_SECRETS_KEY); sin ella, la feature queda
 	// desactivada (sus rutas no se registran) y el resto del backend funciona igual.
@@ -106,27 +104,22 @@ func main() {
 	}
 
 	deps := api.RouterDeps{
-		SessionSecret:       cfg.AdminJWTSecret,
-		CORSAllowedOrigin:   cfg.CORSAllowedOrigin,
-		DefaultCountry:      cfg.DefaultCountry,
-		ConfiguredCountries: configuredCountries,
-		Auth:                api.NewAuthHandler(usersRepo, rolesRepo, cfg.AdminJWTSecret, cfg.AdminJWTExpiresMinutes),
-		Meta:                api.NewMetaHandler(configuredCountries, cfg.DefaultCountry),
-		Users:               api.NewUsersHandler(usersRepo, rolesRepo, cfg.BcryptCost),
-		Roles:               api.NewRolesHandler(rolesRepo, modulesRepo),
-		AuditLogs:           api.NewAuditHandler(auditRepo),
-		Modules:             modulesHandler,
-		Connections:         connectionsHandler,
-		ModuleActionLoader:  moduleLoader,
-		Audit:               auditRepo,
+		SessionSecret:      cfg.AdminJWTSecret,
+		CORSAllowedOrigin:  cfg.CORSAllowedOrigin,
+		Auth:               api.NewAuthHandler(usersRepo, rolesRepo, cfg.AdminJWTSecret, cfg.AdminJWTExpiresMinutes),
+		Users:              api.NewUsersHandler(usersRepo, rolesRepo, cfg.BcryptCost),
+		Roles:              api.NewRolesHandler(rolesRepo, modulesRepo),
+		AuditLogs:          api.NewAuditHandler(auditRepo),
+		Modules:            modulesHandler,
+		Connections:        connectionsHandler,
+		ModuleActionLoader: moduleLoader,
+		Audit:              auditRepo,
 	}
-
-	log.Printf("api: países habilitados: %v (activo por defecto: %s)", configuredCountries, cfg.DefaultCountry)
 
 	router := api.NewRouter(deps)
 
 	addr := ":" + cfg.Port
-	log.Printf("api: backend escuchando en %s (país por defecto: %s)", addr, cfg.DefaultCountry)
+	log.Printf("api: backend escuchando en %s", addr)
 	if err := http.ListenAndServe(addr, router); err != nil {
 		log.Fatalf("api: el servidor se detuvo: %v", err)
 	}

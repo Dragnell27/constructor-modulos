@@ -14,12 +14,11 @@ import (
 )
 
 // UsersHandler expone la administración RBAC de usuarios del panel: listar,
-// detalle, crear (con contraseña generada), editar (roles + estado + países) y
-// resetear contraseña. Ninguna respuesta incluye NUNCA el hash de contraseña.
+// detalle, crear (con contraseña generada), editar (roles + estado) y resetear
+// contraseña. Ninguna respuesta incluye NUNCA el hash de contraseña.
 //
-// Modelo (rediseño 000003): el usuario tiene un scope de PAÍSES; sus permisos
-// efectivos son el producto (acciones de sus roles × sus países). La edición y
-// la auto-protección del último administrador razonan sobre ese producto.
+// Los permisos efectivos de un usuario son la unión de los de sus roles. La
+// edición y la auto-protección del último administrador razonan sobre ellos.
 type UsersHandler struct {
 	users      users.Repository
 	roles      roles.Repository
@@ -42,46 +41,39 @@ type userRoleView struct {
 }
 
 // userPublic es la vista pública de un Usuario_Admin: id, username, estado,
-// roles asignados y países del scope. NUNCA incluye el hash.
+// roles asignados. NUNCA incluye el hash.
 type userPublic struct {
-	ID        string         `json:"id"`
-	Username  string         `json:"username"`
-	IsActive  bool           `json:"isActive"`
-	Roles     []userRoleView `json:"roles"`
-	Countries []string       `json:"countries"`
+	ID       string         `json:"id"`
+	Username string         `json:"username"`
+	IsActive bool           `json:"isActive"`
+	Roles    []userRoleView `json:"roles"`
 }
 
 // toUserPublic arma la vista pública de un usuario SIN exponer el hash.
-func toUserPublic(u users.User, rolesView []userRoleView, countries []string) userPublic {
+func toUserPublic(u users.User, rolesView []userRoleView) userPublic {
 	if rolesView == nil {
 		rolesView = []userRoleView{}
 	}
-	if countries == nil {
-		countries = []string{}
-	}
 	return userPublic{
-		ID:        u.ID,
-		Username:  u.Username,
-		IsActive:  u.IsActive,
-		Roles:     rolesView,
-		Countries: countries,
+		ID:       u.ID,
+		Username: u.Username,
+		IsActive: u.IsActive,
+		Roles:    rolesView,
 	}
 }
 
-// userCreateBody es el cuerpo de POST /users: username, roles y países. La
-// contraseña NO viaja: la genera el servidor.
+// userCreateBody es el cuerpo de POST /users: username y roles. La contraseña
+// NO viaja: la genera el servidor.
 type userCreateBody struct {
-	Username  string   `json:"username"`
-	RoleIDs   []string `json:"roleIds"`
-	Countries []string `json:"countries"`
+	Username string   `json:"username"`
+	RoleIDs  []string `json:"roleIds"`
 }
 
 // userEditBody es el cuerpo de PUT /users.
 type userEditBody struct {
-	ID        string   `json:"id"`
-	RoleIDs   []string `json:"roleIds"`
-	IsActive  bool     `json:"isActive"`
-	Countries []string `json:"countries"`
+	ID       string   `json:"id"`
+	RoleIDs  []string `json:"roleIds"`
+	IsActive bool     `json:"isActive"`
 }
 
 // userResetPasswordBody es el cuerpo de POST /users/reset-password.
@@ -105,8 +97,8 @@ type userResetPasswordData struct {
 	GeneratedPassword string `json:"generatedPassword"`
 }
 
-// resolveUserView resuelve los roles (id+name) y países de un usuario para su
-// vista pública. Tolera errores devolviendo slices vacíos no nil.
+// resolveUserView resuelve los roles (id+name) de un usuario para su vista
+// pública. Tolera errores devolviendo un slice vacío no nil.
 func (h *UsersHandler) resolveUserView(ctx context.Context, u users.User) userPublic {
 	rolesView := []userRoleView{}
 	if refs, err := h.roles.RolesForUser(ctx, u.ID); err == nil {
@@ -114,11 +106,7 @@ func (h *UsersHandler) resolveUserView(ctx context.Context, u users.User) userPu
 			rolesView = append(rolesView, userRoleView{ID: ref.ID, Name: ref.Name})
 		}
 	}
-	countries, err := h.users.CountriesForUser(ctx, u.ID)
-	if err != nil {
-		countries = []string{}
-	}
-	return toUserPublic(u, rolesView, countries)
+	return toUserPublic(u, rolesView)
 }
 
 // List maneja GET /users.
@@ -155,7 +143,7 @@ func (h *UsersHandler) Detail(c *gin.Context) {
 	writeOK(c, http.StatusOK, h.resolveUserView(ctx, *user), "")
 }
 
-// Create maneja POST /users. Exige username, al menos un rol y al menos un país.
+// Create maneja POST /users. Exige username y al menos un rol.
 func (h *UsersHandler) Create(c *gin.Context) {
 	var body userCreateBody
 	if err := c.ShouldBindJSON(&body); err != nil {
@@ -174,12 +162,6 @@ func (h *UsersHandler) Create(c *gin.Context) {
 	roleIDs := sanitizeStrings(body.RoleIDs)
 	if len(roleIDs) == 0 {
 		writeError(c, http.StatusBadRequest, "E400", "Se requiere al menos un rol para crear el usuario")
-		return
-	}
-
-	countries := sanitizeCountries(body.Countries)
-	if len(countries) == 0 {
-		writeError(c, http.StatusBadRequest, "E400", "Se requiere al menos un país para crear el usuario")
 		return
 	}
 
@@ -220,11 +202,6 @@ func (h *UsersHandler) Create(c *gin.Context) {
 		return
 	}
 
-	if err := h.users.SetCountries(ctx, user.ID, countries); err != nil {
-		writeError(c, http.StatusInternalServerError, "E500", "No se pudieron asignar los países al usuario")
-		return
-	}
-
 	// Fija el id del usuario creado para la bitácora de auditoría.
 	SetAuditObjectID(c, user.ID)
 
@@ -234,7 +211,7 @@ func (h *UsersHandler) Create(c *gin.Context) {
 	}, "Usuario creado correctamente")
 }
 
-// Edit maneja PUT /users. Reemplaza roles, estado y países de forma atómica,
+// Edit maneja PUT /users. Reemplaza roles y estado de forma atómica,
 // con la auto-protección del último administrador (Req. 14).
 func (h *UsersHandler) Edit(c *gin.Context) {
 	var body userEditBody
@@ -262,7 +239,6 @@ func (h *UsersHandler) Edit(c *gin.Context) {
 	}
 
 	roleIDs := sanitizeStrings(body.RoleIDs)
-	countries := sanitizeCountries(body.Countries)
 
 	// --- Auto-protección del último administrador (Req. 14) ---
 	activeAdmins, err := h.roles.CountActiveAdmins(ctx)
@@ -271,8 +247,8 @@ func (h *UsersHandler) Edit(c *gin.Context) {
 		return
 	}
 
-	// ¿Es admin activo HOY? Sus permisos efectivos actuales (acciones × países
-	// actuales) habilitan administración y está activo.
+	// ¿Es admin activo HOY? Sus permisos efectivos actuales habilitan la
+	// administración y está activo.
 	currentPerms, err := h.roles.PermissionsForUser(ctx, id)
 	if err != nil {
 		writeError(c, http.StatusInternalServerError, "E500", "No se pudieron resolver los permisos del usuario")
@@ -281,9 +257,8 @@ func (h *UsersHandler) Edit(c *gin.Context) {
 	targetIsActiveAdmin := current.IsActive && auth.IsAdminPermissions(currentPerms)
 
 	// ¿Seguiría siendo admin activo tras el cambio? Permisos resultantes = unión
-	// de acciones de los nuevos roles × países editados. Si no quedan países, el
-	// conjunto es vacío y NO es admin.
-	resultingPerms, err := h.resolveEffectiveForRolesAndCountries(ctx, roleIDs, countries)
+	// de los permisos de los nuevos roles.
+	resultingPerms, err := h.resolveEffectiveForRoles(ctx, roleIDs)
 	if err != nil {
 		if errors.Is(err, roles.ErrNotFound) {
 			writeError(c, http.StatusBadRequest, "E400", "Uno de los roles indicados no existe")
@@ -308,7 +283,7 @@ func (h *UsersHandler) Edit(c *gin.Context) {
 		return
 	}
 
-	if err := h.users.UpdateRolesStatusAndCountries(ctx, id, roleIDs, body.IsActive, countries); err != nil {
+	if err := h.users.UpdateRolesAndStatus(ctx, id, roleIDs, body.IsActive); err != nil {
 		if errors.Is(err, users.ErrNotFound) {
 			writeError(c, http.StatusNotFound, "E404", "Usuario no encontrado")
 			return
@@ -360,31 +335,19 @@ func (h *UsersHandler) ResetPassword(c *gin.Context) {
 	writeOK(c, http.StatusOK, userResetPasswordData{GeneratedPassword: plainPassword}, "Contraseña restablecida correctamente")
 }
 
-// resolveEffectiveForRolesAndCountries calcula los permisos efectivos que
-// resultarían de la unión de las acciones (recurso×acción) de los roles dados,
-// expandidas por los países dados (producto cartesiano). Devuelve
+// resolveEffectiveForRoles calcula los permisos efectivos que resultarían de la
+// unión de los permisos (recurso×acción) de los roles dados. Devuelve
 // roles.ErrNotFound si algún rol no existe.
-func (h *UsersHandler) resolveEffectiveForRolesAndCountries(ctx context.Context, roleIDs []string, countries []string) (auth.EffectivePermissions, error) {
-	pairs := make([]auth.Permission, 0)
+func (h *UsersHandler) resolveEffectiveForRoles(ctx context.Context, roleIDs []string) (auth.EffectivePermissions, error) {
+	perms := make([]auth.Permission, 0)
 	for _, rid := range roleIDs {
 		role, err := h.roles.FindByID(ctx, rid)
 		if err != nil {
 			return auth.EffectivePermissions{}, err
 		}
-		pairs = append(pairs, role.Permissions...)
+		perms = append(perms, role.Permissions...)
 	}
-
-	expanded := make([]auth.Permission, 0, len(pairs)*len(countries))
-	for _, p := range pairs {
-		for _, country := range countries {
-			expanded = append(expanded, auth.Permission{
-				Resource: p.Resource,
-				Action:   p.Action,
-				Country:  country,
-			})
-		}
-	}
-	return auth.NewEffectivePermissions(expanded), nil
+	return auth.NewEffectivePermissions(perms), nil
 }
 
 // trimRequired recorta espacios de un campo obligatorio de texto.
@@ -406,24 +369,6 @@ func sanitizeStrings(ids []string) []string {
 		}
 		seen[id] = struct{}{}
 		out = append(out, id)
-	}
-	return out
-}
-
-// sanitizeCountries normaliza países a minúsculas, descarta vacíos y deduplica.
-func sanitizeCountries(countries []string) []string {
-	out := make([]string, 0, len(countries))
-	seen := make(map[string]struct{}, len(countries))
-	for _, country := range countries {
-		c := strings.ToLower(strings.TrimSpace(country))
-		if c == "" {
-			continue
-		}
-		if _, dup := seen[c]; dup {
-			continue
-		}
-		seen[c] = struct{}{}
-		out = append(out, c)
 	}
 	return out
 }

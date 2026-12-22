@@ -14,11 +14,11 @@ func readMigration(t *testing.T, name string) string {
 	return strings.Join(strings.Fields(string(b)), " ")
 }
 
-// 000010: el up agrega kind con DEFAULT 'postgres' y el down lo quita con guarda
+// 000009: el up agrega kind con DEFAULT 'postgres' y el down lo quita con guarda
 // contra plantillas de otro kind. Es una comprobación estática: no ejecuta SQL.
-func TestMigration000010_UpYDownCoherentes(t *testing.T) {
-	up := readMigration(t, "000010_connection_template_kind.up.sql")
-	down := readMigration(t, "000010_connection_template_kind.down.sql")
+func TestMigration000009_UpYDownCoherentes(t *testing.T) {
+	up := readMigration(t, "000009_connection_template_kind.up.sql")
+	down := readMigration(t, "000009_connection_template_kind.down.sql")
 
 	for _, frag := range []string{
 		"ALTER TABLE connection_templates",

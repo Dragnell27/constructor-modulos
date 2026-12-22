@@ -2,7 +2,7 @@
 // PostgreSQL existentes (DSN directo cifrado en module_data_sources.secrets_enc)
 // al modelo de plantillas de conexión (connection-templates), de forma
 // idempotente y reversible (Req. 7). NO se ejecuta en el arranque del servidor:
-// el usuario lo corre manualmente tras aplicar la migración 000008.
+// el usuario lo corre manualmente tras aplicar la migración 000007.
 //
 // Para cada módulo pendiente (source_type='postgres', secrets_enc no nulo,
 // connection_template_id NULL), en UNA transacción propia:
@@ -285,5 +285,5 @@ func main() {
 		}
 	}
 	log.Printf("migrate-connections: resumen -> %d migrados, %d manuales pendientes, %d total", migrated, pending, len(results))
-	log.Printf("migrate-connections: para revertir el backfill ejecuta este comando con --rollback ANTES de aplicar 000008 down.sql")
+	log.Printf("migrate-connections: para revertir el backfill ejecuta este comando con --rollback ANTES de aplicar 000007 down.sql")
 }

@@ -10,7 +10,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { usePermissions, useModulePermissions } from "@/lib/use-permissions";
-import { getCountry, subscribeCountry } from "@/lib/country";
 import { useVisibleModules } from "@/features/modules/hooks";
 import { selectVisibleNavEntries } from "@/features/navigation/nav-items";
 import { usePageTitle } from "@/lib/page-chrome";
@@ -24,34 +23,19 @@ import { usePageTitle } from "@/lib/page-chrome";
  * y el sidebar nunca discrepan. Incluye los recursos fijos del catálogo
  * (Usuarios, Roles, Auditoría), las
  * entradas reservadas (Constructor de módulos y Conexiones) y los módulos
- * dinámicos del constructor, condicionados al país seleccionado. La seguridad
+ * dinámicos del constructor. La seguridad
  * real la aplica siempre el backend; esto es sólo visibilidad de UI.
  */
-
-/**
- * Lee el país seleccionado de forma reactiva y SSR-safe (igual que el selector
- * de país y el sidebar). En el servidor y el primer render del cliente devuelve
- * `""` para evitar desajustes de hidratación; tras montar refleja la selección.
- */
-function useSelectedCountry(): string {
-  return React.useSyncExternalStore(
-    subscribeCountry,
-    () => getCountry() ?? "",
-    () => "",
-  );
-}
 
 export default function Home() {
   usePageTitle("Panel Admin");
   const perms = usePermissions();
   const modperms = useModulePermissions();
-  const country = useSelectedCountry();
   const { data: dynamicModules } = useVisibleModules();
 
   const entries = selectVisibleNavEntries({
     perms,
     modperms,
-    country,
     modules: dynamicModules ?? [],
   });
 

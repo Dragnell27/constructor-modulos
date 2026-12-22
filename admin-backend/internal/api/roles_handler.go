@@ -15,7 +15,7 @@ import (
 )
 
 // RolesHandler expone la administración RBAC de roles del panel. Un permiso de
-// rol es la dupla Recurso × Acción (sin país): el país es scope del usuario. El
+// rol es la dupla Recurso × Acción. El
 // handler valida el catálogo (recurso/acción) con auth.ValidateRolePermission
 // antes de persistir; el repositorio solo guarda (Req. 5.1, 5.2, 5.4, 6.1, 6.3,
 // 6.4, 6.5).
@@ -36,7 +36,7 @@ func NewRolesHandler(rolesRepo roles.Repository, modulesRepo modules.Repository)
 }
 
 // rolePermissionDTO es la forma explícita de un permiso de ROL: la dupla
-// {resource, action}, sin país.
+// {resource, action}.
 type rolePermissionDTO struct {
 	Resource string `json:"resource"`
 	Action   string `json:"action"`
@@ -74,7 +74,7 @@ type roleData struct {
 }
 
 // rolePermissionsFromDTO mapea la lista de duplas del cuerpo HTTP al tipo de
-// dominio []auth.Permission (Country vacío). No valida el catálogo.
+// dominio []auth.Permission. No valida el catálogo.
 func rolePermissionsFromDTO(dtos []rolePermissionDTO) []auth.Permission {
 	out := make([]auth.Permission, 0, len(dtos))
 	for _, d := range dtos {

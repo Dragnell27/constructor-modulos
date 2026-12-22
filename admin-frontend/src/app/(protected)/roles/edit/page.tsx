@@ -26,25 +26,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { FeedbackBanner } from "@/components/feedback-banner";
-import { getCountry, subscribeCountry } from "@/lib/country";
 import { usePermissions } from "@/lib/use-permissions";
 import { can } from "@/lib/permissions";
 import { useRoleDetail, useUpdateRole } from "@/features/roles/hooks";
 import { RoleForm, type RoleFormValues } from "../role-form";
 
-/** Lee de forma reactiva (y SSR-safe) el país seleccionado en el selector. */
-function useSelectedCountry(): string {
-  return React.useSyncExternalStore(
-    subscribeCountry,
-    () => getCountry() ?? "",
-    () => "",
-  );
-}
-
 function RoleEditContent() {
   const router = useRouter();
   const perms = usePermissions();
-  const country = useSelectedCountry();
   const searchParams = useSearchParams();
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
@@ -71,10 +60,10 @@ function RoleEditContent() {
 
   // Salvaguarda de UI: sin permiso de edición, de vuelta al listado.
   React.useEffect(() => {
-    if (perms.length > 0 && !can(perms, "roles", "editar", country)) {
+    if (perms.length > 0 && !can(perms, "roles", "editar")) {
       router.replace("/roles");
     }
-  }, [perms, country, router]);
+  }, [perms, router]);
 
   const handleSubmit = React.useCallback(
     (values: RoleFormValues) => {
@@ -156,7 +145,7 @@ export default function RoleEditPage() {
         <CardHeader>
           <CardTitle className="text-xl">Editar rol</CardTitle>
           <CardDescription>
-            Modifica el nombre y los permisos recurso × acción por país.
+            Modifica el nombre y los permisos recurso × acción.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

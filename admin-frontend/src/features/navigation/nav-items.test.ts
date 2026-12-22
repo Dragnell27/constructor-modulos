@@ -2,7 +2,7 @@
 // tarjetas de la MISMA lógica de permisos que el sidebar, así que aquí se valida
 // que un recurso fijo con permiso `ver` aparece, un módulo dinámico visible
 // aparece enlazado a /modules/<slug>, y que los que NO tienen `ver` se ocultan
-// (Req. 9.2, 9.3). El país fija la visibilidad de los recursos fijos.
+// (Req. 9.2, 9.3).
 
 import { describe, expect, it } from "vitest";
 
@@ -16,18 +16,17 @@ import {
   type NavEntry,
 } from "@/features/navigation/nav-items";
 
-/** Permiso `ver` sobre un recurso fijo en el país indicado. */
-function verFijo(resource: string, country: string): EffectivePermissions[number] {
+/** Permiso `ver` sobre un recurso fijo. */
+function verFijo(resource: string): EffectivePermissions[number] {
   return {
     resource: resource as EffectivePermissions[number]["resource"],
     action: "ver",
-    country,
   };
 }
 
-/** Permiso `ver` sobre un slug de módulo (o slug reservado) en un país. */
-function verModulo(slug: string, country: string): ModulePermissions[number] {
-  return { slug, action: "ver", country };
+/** Permiso `ver` sobre un slug de módulo (o slug reservado). */
+function verModulo(slug: string): ModulePermissions[number] {
+  return { slug, action: "ver" };
 }
 
 /** Localiza una tarjeta por su href. */
@@ -36,11 +35,10 @@ function byHref(entries: readonly NavEntry[], href: string): NavEntry | undefine
 }
 
 describe("selectVisibleNavEntries", () => {
-  it("incluye un recurso fijo con permiso `ver` en el país activo", () => {
+  it("incluye un recurso fijo con permiso `ver`", () => {
     const entries = selectVisibleNavEntries({
-      perms: [verFijo("users", "gt")],
+      perms: [verFijo("users")],
       modperms: [],
-      country: "gt",
       modules: [],
     });
     expect(byHref(entries, "/users")).toMatchObject({ label: "Usuarios" });
@@ -48,24 +46,14 @@ describe("selectVisibleNavEntries", () => {
 
   it("oculta un recurso fijo sin permiso `ver`", () => {
     const entries = selectVisibleNavEntries({
-      perms: [verFijo("users", "gt")],
+      perms: [verFijo("users")],
       modperms: [],
-      country: "gt",
       modules: [],
     });
     // `roles` no tiene permiso: no debe aparecer.
     expect(byHref(entries, "/roles")).toBeUndefined();
   });
 
-  it("oculta un recurso fijo cuyo permiso es de OTRO país", () => {
-    const entries = selectVisibleNavEntries({
-      perms: [verFijo("users", "sv")],
-      modperms: [],
-      country: "gt",
-      modules: [],
-    });
-    expect(byHref(entries, "/users")).toBeUndefined();
-  });
 
   it("incluye un módulo dinámico visible enlazado a /modules/<slug>", () => {
     const modules: ModuleSummary[] = [
@@ -73,8 +61,7 @@ describe("selectVisibleNavEntries", () => {
     ];
     const entries = selectVisibleNavEntries({
       perms: [],
-      modperms: [verModulo("ventas-gt", "gt")],
-      country: "gt",
+      modperms: [verModulo("ventas-gt")],
       modules,
     });
     expect(byHref(entries, "/modules/ventas-gt")).toMatchObject({
@@ -82,14 +69,13 @@ describe("selectVisibleNavEntries", () => {
     });
   });
 
-  it("oculta un módulo dinámico sin permiso `ver` en el país activo", () => {
+  it("oculta un módulo dinámico sin permiso `ver`", () => {
     const modules: ModuleSummary[] = [
       { slug: "ventas-gt", name: "Cuentas por cobrar GT" },
     ];
     const entries = selectVisibleNavEntries({
       perms: [],
-      modperms: [], // sin canModule(..., "ver", "gt")
-      country: "gt",
+      modperms: [], // sin canModule(..., "ver")
       modules,
     });
     expect(byHref(entries, "/modules/ventas-gt")).toBeUndefined();
@@ -98,8 +84,7 @@ describe("selectVisibleNavEntries", () => {
   it("incluye las entradas reservadas (Constructor y Conexiones) solo con su permiso", () => {
     const entries = selectVisibleNavEntries({
       perms: [],
-      modperms: [verModulo("__defs__", "gt"), verModulo("__connections__", "gt")],
-      country: "gt",
+      modperms: [verModulo("__defs__"), verModulo("__connections__")],
       modules: [],
     });
     expect(byHref(entries, "/module-defs")).toMatchObject({ label: "Módulos" });
@@ -112,7 +97,6 @@ describe("selectVisibleNavEntries", () => {
     const entries = selectVisibleNavEntries({
       perms: [],
       modperms: [],
-      country: "gt",
       modules: [{ slug: "x", name: "X" }],
     });
     expect(entries).toHaveLength(0);
@@ -124,13 +108,12 @@ describe("selectVisibleNavEntries", () => {
       { slug: "a", name: "Alfa" },
     ];
     const entries = selectVisibleNavEntries({
-      perms: [verFijo("users", "gt")],
+      perms: [verFijo("users")],
       modperms: [
-        verModulo("__defs__", "gt"),
-        verModulo("a", "gt"),
-        verModulo("b", "gt"),
+        verModulo("__defs__"),
+        verModulo("a"),
+        verModulo("b"),
       ],
-      country: "gt",
       modules,
     });
     expect(entries.map((e) => e.href)).toEqual([

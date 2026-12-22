@@ -2,7 +2,7 @@
 
 **Pantallas de administración sobre tus bases de datos, sin programar.**
 
-Un panel *low-code* para conectar bases de datos PostgreSQL y armar, desde un asistente visual, módulos de consulta y edición (listados, formularios, filtros y acciones) con permisos por rol y por país, auditoría y credenciales cifradas.
+Un panel *low-code* para conectar bases de datos PostgreSQL y armar, desde un asistente visual, módulos de consulta y edición (listados, formularios, filtros y acciones) con permisos por rol, auditoría y credenciales cifradas.
 
 Pensado para equipos que hoy piden a desarrollo "una pantallita para ver y corregir esta tabla": con el constructor, un administrador la configura en minutos y queda disponible en el menú para quien tenga permiso.
 
@@ -16,8 +16,7 @@ Pensado para equipos que hoy piden a desarrollo "una pantallita para ver y corre
   - Catálogos y tablas auxiliares para llenar campos desde otra tabla, con buscador.
   - Reglas de unicidad antes de insertar y estrategias de llenado por campo.
 - **Menú en árbol**: cada módulo se ubica en una ruta de carpetas (p. ej. `Empresa/Ventas/Norte`).
-- **Roles y permisos**: matriz por recurso, acción y país; cada módulo genera sus propios permisos.
-- **Multi-país**: los permisos se asignan por país y cada usuario ve solo los módulos habilitados para el país seleccionado.
+- **Roles y permisos**: matriz por recurso y acción; cada módulo genera sus propios permisos.
 - **Auditoría**: bitácora de todas las operaciones de escritura y de los fallos, con quién, qué, cuándo y resultado.
 - **Usuarios**: alta con contraseña generada, roles múltiples y activación/desactivación.
 - **Tema claro y oscuro**.
@@ -45,7 +44,7 @@ admin-frontend (Next.js) ──▶ admin-backend (Go + Gin) ──▶ PostgreSQL
                                ├─ modules       definiciones de módulos y validación
                                ├─ engine        ejecución segura contra el origen
                                ├─ connections   plantillas de conexión cifradas
-                               ├─ auth / roles  sesión, permisos por país
+                               ├─ auth / roles  sesión y permisos
                                └─ audit         bitácora
                                          │
                                          ▼
@@ -60,8 +59,8 @@ El motor expone una interfaz común por tipo de origen: hoy está implementado P
 
 ```bash
 cp .env.example .env
-# Completa en .env: ADMIN_JWT_SECRET, MODULE_SECRETS_KEY (openssl rand -base64 32),
-# SEED_ADMIN_PASSWORD y los países (COUNTRIES, DEFAULT_COUNTRY).
+# Completa en .env: ADMIN_JWT_SECRET, MODULE_SECRETS_KEY (openssl rand -base64 32)
+# y SEED_ADMIN_PASSWORD.
 docker compose up --build
 docker compose run --rm admin-backend /app/seed   # crea el administrador inicial
 ```
@@ -99,8 +98,6 @@ cd admin-frontend && npm test
 |---|---|
 | `ADMIN_JWT_SECRET` | Secreto para firmar la sesión (largo y aleatorio) |
 | `MODULE_SECRETS_KEY` | Clave AES-256 en base64 para cifrar las credenciales de las conexiones |
-| `COUNTRIES` | Países habilitados, separados por coma (p. ej. `co,mx,pe`) |
-| `DEFAULT_COUNTRY` | País por defecto; debe estar en `COUNTRIES` |
 | `DB_*` | Conexión a la base de datos del panel |
 | `NEXT_PUBLIC_ADMIN_API_URL` | URL del backend vista desde el navegador |
 

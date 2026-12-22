@@ -36,7 +36,6 @@ const SAMPLE: AuditEntry = {
   resource: "users",
   action: "crear",
   objectId: "cust-1",
-  country: "gt",
   outcome: "success",
   statusCode: 201,
   message: "Cliente creado",

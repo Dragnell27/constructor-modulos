@@ -286,11 +286,9 @@ func (r *seedTestRepo) List(context.Context) ([]users.User, error) { return nil,
 
 func (r *seedTestRepo) SetRoles(context.Context, string, []string) error { return nil }
 
-func (r *seedTestRepo) SetCountries(context.Context, string, []string) error { return nil }
-
 func (r *seedTestRepo) CountriesForUser(context.Context, string) ([]string, error) { return nil, nil }
 
-func (r *seedTestRepo) UpdateRolesStatusAndCountries(context.Context, string, []string, bool, []string) error {
+func (r *seedTestRepo) UpdateRolesAndStatus(context.Context, string, []string, bool) error {
 	return nil
 }
 
@@ -420,7 +418,7 @@ func TestSeedAdminRole_ReconciliaRolExistenteConCatalogoCompleto(t *testing.T) {
 		t.Fatalf("no se pudo preparar el rol existente: %v", err)
 	}
 
-	res, err := SeedAdminRole(ctx, rolesRepo, usersRepo, adminUsername, []string{"GT"})
+	res, err := SeedAdminRole(ctx, rolesRepo, usersRepo, adminUsername)
 	if err != nil {
 		t.Fatalf("SeedAdminRole devolvió error inesperado: %v", err)
 	}
@@ -467,7 +465,7 @@ func TestSeedAdminRole_CreaRolNuevoConCatalogoCompleto(t *testing.T) {
 
 	rolesRepo := seedTestNewRolesRepo()
 
-	res, err := SeedAdminRole(ctx, rolesRepo, usersRepo, adminUsername, []string{"GT"})
+	res, err := SeedAdminRole(ctx, rolesRepo, usersRepo, adminUsername)
 	if err != nil {
 		t.Fatalf("SeedAdminRole devolvió error inesperado: %v", err)
 	}

@@ -1,10 +1,10 @@
 // Package modules define el modelo de dominio del constructor de módulos
 // (module-builder) y el repositorio de acceso a datos sobre las tablas
 // `module_definitions`, `module_data_sources` y `module_actions`
-// (PostgreSQL / GORM, migración 000005).
+// (PostgreSQL / GORM, migración 000004).
 //
-// Una Definición de módulo agrupa: metadatos (slug, nombre, tipo de origen,
-// ámbito de país), un Origen de datos PostgreSQL (con credenciales CIFRADAS en
+// Una Definición de módulo agrupa: metadatos (slug, nombre, tipo de origen),
+// un Origen de datos PostgreSQL (con credenciales CIFRADAS en
 // reposo), mapeos flexibles en JSONB (obtención/visualización/parámetros de
 // lista) y un conjunto de Acciones (CRUD + personalizadas).
 //
@@ -23,12 +23,6 @@ import (
 // constructor es PostgreSQL; el origen "API HTTP" fue retirado.
 const (
 	SourcePostgres = "postgres"
-)
-
-// Ámbitos de país de un módulo (Req. 11.7).
-const (
-	CountryScopeNone  = "none"  // módulo sin país (único)
-	CountryScopeMulti = "multi" // módulo por país
 )
 
 // Tipos de acción (Req. 7.1).
@@ -234,7 +228,7 @@ type FieldSpec struct {
 	// que se toma el valor (p. ej. el parámetro "plan_id" se llena con "id").
 	RowField string `json:"rowField,omitempty"`
 	// ConstValue es, cuando Source == "constant", el valor literal fijo que se
-	// envía siempre (p. ej. "gt" para un header "country"), sin leerlo del input.
+	// envía siempre (p. ej. "activo" para un campo "estado"), sin leerlo del input.
 	ConstValue string `json:"constValue,omitempty"`
 	// IsKey marca, en Postgres UPDATE/DELETE, que este campo forma parte de la
 	// clave del WHERE. Varios campos marcados forman una clave compuesta. El
@@ -405,7 +399,6 @@ type Definition struct {
 	Slug           string          `json:"slug"`
 	Name           string          `json:"name"`
 	SourceType     string          `json:"sourceType"`
-	CountryScope   string          `json:"countryScope"`
 	FetchMapping   map[string]any  `json:"fetchMapping"`
 	DisplayMapping map[string]any  `json:"displayMapping"`
 	ListParams     map[string]any  `json:"listParams"`

@@ -1,4 +1,4 @@
--- Migration 000004 (down): revierte la bitácora de auditoría.
+-- Migration 000003 (down): revierte la bitácora de auditoría.
 
 DROP INDEX IF EXISTS idx_audit_logs_actor_name;
 DROP INDEX IF EXISTS idx_audit_logs_created_at;

@@ -3,10 +3,9 @@
 /**
  * Formulario de Rol compartido por las vistas de crear y editar.
  *
- * Modelo (rediseño): un permiso de ROL es la dupla Recurso × Acción, SIN país.
- * El país es scope del usuario. Por eso la matriz es una ÚNICA tabla recurso ×
- * acción (ya no una tabla por país). Cada checkbox marcado se traduce en un
- * permiso { resource, action }.
+ * Un permiso de ROL es la dupla Recurso × Acción: la matriz es una tabla
+ * recurso × acción y cada checkbox marcado se traduce en un permiso
+ * { resource, action }.
  *
  * El catálogo recurso×acción fijo se define en `role-permissions.ts` (espejo de
  * ActionsForResource del backend). Además, los permisos de módulos dinámicos
@@ -326,8 +325,7 @@ export function RoleForm({
           Permisos (recurso × acción)
         </legend>
         <p className="text-sm text-muted-foreground">
-          Marca qué puede hacer el rol. Los países en los que aplica se definen
-          por usuario, no por rol.
+          Marca qué puede hacer el rol.
         </p>
 
         <div className="rounded-md border border-border">

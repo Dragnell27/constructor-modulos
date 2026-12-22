@@ -2,11 +2,9 @@
 // acceso a datos sobre las tablas `roles`, `role_permissions` y `user_roles`
 // (PostgreSQL / GORM).
 //
-// Modelo (rediseño 000003): un rol agrupa permisos expresados como la dupla
-// Recurso × Acción (ver auth.Permission con Country vacío). El país YA NO vive
-// en el rol: el scope de países es del usuario (tabla `user_countries`). Los
-// permisos efectivos de un usuario se calculan como el producto cartesiano
-// (acciones de sus roles × sus países) en PermissionsForUser (Req. 7.1).
+// Modelo: un rol agrupa permisos expresados como la dupla Recurso × Acción (ver
+// auth.Permission). Los permisos efectivos de un usuario son la unión de los de
+// sus roles (PermissionsForUser, Req. 7.1).
 //
 // Este paquete solo persiste: NO valida el catálogo recurso/acción. Esa
 // validación la realiza el handler con auth.ValidateRolePermission antes de
@@ -36,8 +34,7 @@ var (
 
 // Role es el modelo de dominio (representación pública) de un rol. Los permisos
 // se materializan desde `role_permissions` y se exponen como el tipo compartido
-// auth.Permission con el campo Country vacío (los permisos de rol son duplas
-// Recurso × Acción); no son una columna de la tabla `roles`.
+// auth.Permission (duplas Recurso × Acción); no son una columna de la tabla `roles`.
 type Role struct {
 	ID          string            `json:"id"`
 	Name        string            `json:"name"`
